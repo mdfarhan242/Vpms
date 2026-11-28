@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('vpms-theme');
+      } catch (error) {
+        savedTheme = null;
+      }
+
+      var initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      root.setAttribute('data-theme', initialTheme);
+      root.classList.toggle('dark', initialTheme === 'dark');
+      window.vpmsThemeHasSavedPreference = savedTheme === 'dark' || savedTheme === 'light';
+
+      function syncButtons() {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          var isDark = root.getAttribute('data-theme') === 'dark';
+          button.setAttribute('aria-pressed', String(isDark));
+          button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+      }
+
+      window.setVpmsTheme = function (theme) {
+        var nextTheme = theme === 'dark' ? 'dark' : 'light';
+        var previousTheme = root.getAttribute('data-theme');
+        root.setAttribute('data-theme', nextTheme);
+        root.classList.toggle('dark', nextTheme === 'dark');
+        window.vpmsThemeHasSavedPreference = true;
+        try {
+          localStorage.setItem('vpms-theme', nextTheme);
+        } catch (error) {
+          window.vpmsThemeHasSavedPreference = false;
+        }
+        syncButtons();
+        if (previousTheme !== nextTheme) {
+          window.dispatchEvent(new CustomEvent('vpms-theme-change', { detail: nextTheme }));
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            window.setVpmsTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+          });
+        });
+        syncButtons();
+      });
+    })();
+  </script>
+  <title>Company Dashboard | VPMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light; --theme-bg: #fff; --theme-surface: #fff; --theme-alt: #f5f5f7;
+      --theme-text: #1d1d1f; --theme-secondary: #3a3a3c; --theme-muted: #6e6e73;
+      --theme-line: #d2d2d7; --theme-blue: #0071e3; --theme-blue-hover: #0077ed;
+      --theme-blue-soft: #edf5ff; --theme-nav: rgba(255,255,255,.84);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --theme-bg: #000; --theme-surface: #161617; --theme-alt: #1c1c1e;
+      --theme-text: #f5f5f7; --theme-secondary: #d1d1d6; --theme-muted: #a1a1a6;
+      --theme-line: #424245; --theme-blue: #2997ff; --theme-blue-hover: #47a6ff;
+      --theme-blue-soft: #10243a; --theme-nav: rgba(22,22,23,.84);
+    }
+    html[data-theme] body {
+      background: var(--theme-bg); color: var(--theme-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    }
+    body > header {
+      position: sticky; top: 0; z-index: 20; border-color: var(--theme-line) !important;
+      background: var(--theme-nav) !important; -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+    html[data-theme] .bg-white,
+    html[data-theme] [class~="bg-white/80"],
+    html[data-theme] [class~="bg-white/90"] { background-color: var(--theme-surface) !important; }
+    html[data-theme] .bg-slate-50,
+    html[data-theme] .bg-slate-100 { background-color: var(--theme-alt) !important; }
+    html[data-theme] .text-slate-900,
+    html[data-theme] .text-slate-800 { color: var(--theme-text) !important; }
+    html[data-theme] .text-slate-700,
+    html[data-theme] .text-slate-600 { color: var(--theme-secondary) !important; }
+    html[data-theme] .text-slate-500,
+    html[data-theme] .text-slate-400 { color: var(--theme-muted) !important; }
+    html[data-theme] .border-slate-100,
+    html[data-theme] .border-slate-200,
+    html[data-theme] .border-slate-300 { border-color: var(--theme-line) !important; }
+    html[data-theme] .bg-indigo-50 { background-color: var(--theme-blue-soft) !important; }
+    html[data-theme] .text-indigo-600,
+    html[data-theme] .text-indigo-700 { color: var(--theme-blue) !important; }
+    html[data-theme] .bg-indigo-600 { background-color: var(--theme-blue) !important; }
+    html[data-theme] [class~="hover:bg-indigo-700"]:hover { background-color: var(--theme-blue-hover) !important; }
+    html[data-theme] input,
+    html[data-theme] select,
+    html[data-theme] textarea { color: var(--theme-text); }
+    html[data-theme] input::placeholder,
+    html[data-theme] textarea::placeholder { color: var(--theme-muted); }
+    html[data-theme] :focus-visible { outline: 2px solid var(--theme-blue); outline-offset: 3px; }
+    html[data-theme] .rounded-2xl { border-radius: 24px; }
+    html[data-theme] .rounded-xl { border-radius: 16px; }
+    html[data-theme] .rounded-lg { border-radius: 12px; }
+    .theme-toggle {
+      display: inline-flex; width: 36px; height: 36px; flex: 0 0 auto; align-items: center;
+      justify-content: center; padding: 0; border: 1px solid var(--theme-line); border-radius: 50%;
+      background: var(--theme-surface); color: var(--theme-text); cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+    .theme-toggle:hover { background: var(--theme-alt); transform: translateY(-1px); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    body > header > div {
+      max-width: 1160px !important;
+      height: 64px !important;
+    }
+    body > main {
+      max-width: 1160px !important;
+      padding-top: 36px !important;
+      padding-bottom: 64px !important;
+    }
+    body > main > .grid {
+      grid-template-columns: 196px minmax(0, 1fr);
+      gap: 28px !important;
+    }
+    body > main aside {
+      position: sticky;
+      top: 82px;
+      padding: 12px !important;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.045);
+    }
+    body > main aside nav a {
+      padding: 11px 12px;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    body > main > .grid > div.min-w-0 > section:first-child {
+      padding: clamp(22px, 4vw, 34px);
+      border: 1px solid var(--theme-line);
+      border-radius: 24px;
+      background: var(--theme-alt);
+    }
+    body > main > .grid > div.min-w-0 > section:first-child h1 {
+      max-width: 700px;
+      font-size: clamp(1.8rem, 3.5vw, 2.45rem);
+      letter-spacing: -0.045em;
+    }
+    body > main [aria-label*="summary"] > article {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.045);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    body > main [aria-label*="summary"] > article::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--theme-blue);
+      content: "";
+    }
+    body > main [aria-label*="summary"] > article:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(20, 20, 30, 0.08);
+    }
+    body > main section[id] {
+      scroll-margin-top: 84px;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.04);
+    }
+    body > main section[id] > div:first-child {
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+    body > main section[id] h2 {
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    body > main input,
+    body > main select,
+    body > main textarea {
+      border-color: var(--theme-line);
+      border-radius: 12px;
+      background-color: var(--theme-surface);
+    }
+    @media (max-width: 1023px) {
+      body > main > .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body > main aside {
+        position: static;
+      }
+      body > main aside nav {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+      body > main aside nav a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 520px) {
+      body > header > div {
+        gap: 8px;
+      }
+      body > header > div > a[aria-label="VPMS home"] > span:nth-child(2) span:nth-child(2) {
+        display: none;
+      }
+      body > header > div > div {
+        gap: 6px;
+      }
+      body > header #college-header-name {
+        display: none;
+      }
+      body > header #logout-button {
+        padding: 7px 9px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <a href="index.html" class="flex items-center gap-2.5" aria-label="VPMS home">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">V</span>
+        <span>
+          <span class="block font-bold tracking-tight">VPMS</span>
+          <span class="block text-[10px] text-slate-500">Virtual Placement Management System</span>
+        </span>
+      </a>
+      <div class="flex items-center gap-3">
+        <span id="college-header-name" class="max-w-[50vw] truncate rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">Loading college...</span>
+        <a href="#account-details" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-600" aria-label="View account details">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-amber-700" aria-hidden="true">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span class="hidden pr-2 sm:inline">Account</span>
+        </a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <button id="logout-button" type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="overview" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-3">
+        <p class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Company menu</p>
+        <nav class="space-y-1" aria-label="Company dashboard">
+          <a href="#overview" aria-current="page" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Overview</a>
+          <a href="#drives" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Placement opportunities</a>
+          <a href="#account-details" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Account</a>
+          <a href="#candidates" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Candidates</a>
+        </nav>
+      </aside>
+
+      <div class="min-w-0 space-y-6">
+        <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="text-sm font-semibold text-amber-600">Company workspace</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Recruitment overview</h1>
+            <p class="mt-2 text-sm text-slate-600">Manage campus connections, placement drives, and candidate activity.</p>
+          </div>
+          <button id="create-placement-button" type="button" class="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Create placement</button>
+        </section>
+
+        <div id="dashboard-status" class="hidden flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status" aria-live="polite">
+          <span class="font-bold" aria-hidden="true">!</span>
+          <p id="dashboard-status-text"></p>
+        </div>
+
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Company summary">
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="amber">
+            <div class="metric-card__heading"><p>Selected college</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg></span></div>
+            <p id="selected-college-name" class="metric-card__value mt-3 truncate text-lg font-bold text-indigo-700" aria-live="polite">—</p>
+            <p class="mt-2 text-xs text-slate-500">Your registered recruitment campus</p>
+          </article>
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="green">
+            <div class="metric-card__heading"><p>Active drives</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-5 5h2m-11 0h18"/></svg></span></div>
+            <p id="active-opportunity-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700">0</p>
+            <p class="mt-2 text-xs text-slate-500">Your currently open opportunities</p>
+          </article>
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="blue">
+            <div class="metric-card__heading"><p>Applications received</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0m3-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 2 6"/></svg></span></div>
+            <p id="applications-received-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700" aria-live="polite">—</p>
+            <p class="mt-2 text-xs text-slate-500">Candidates across your drives</p>
+          </article>
+        </section>
+
+        <section id="drives" class="rounded-2xl border border-slate-200 bg-white">
+          <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="font-semibold">Placement opportunities</h2>
+              <p class="mt-1 text-xs text-slate-500">Manage the roles you share with your selected college</p>
+            </div>
+            <button id="create-placement-secondary" type="button" class="rounded-lg border border-indigo-200 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">Create placement</button>
+          </div>
+          <div id="placement-form-container" class="hidden border-b border-slate-100 p-5">
+            <form id="placement-form" class="space-y-5">
+              <div>
+                <h3 class="font-semibold">Create a placement opportunity</h3>
+                <p class="mt-1 text-xs text-slate-500">Required fields are marked in the form.</p>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block text-sm font-medium text-slate-700">
+                  Position name <span class="text-rose-600">*</span>
+                  <input name="positionName" type="text" maxlength="120" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="e.g. Software Engineer">
+                </label>
+                <label class="block text-sm font-medium text-slate-700">
+                  Eligible student year <span class="text-rose-600">*</span>
+                  <select name="eligibilityYear" required class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                    <option value="">Select eligible year</option>
+                    <option value="all_years">All years</option>
+                    <option value="final_year">Final year</option>
+                    <option value="year_1">1st year</option>
+                    <option value="year_2">2nd year</option>
+                    <option value="year_3">3rd year</option>
+                    <option value="year_4">4th year</option>
+                  </select>
+                </label>
+                <label class="block text-sm font-medium text-slate-700">
+                  Number of positions <span class="text-rose-600">*</span>
+                  <input name="numberOfPositions" type="number" min="1" step="1" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="e.g. 5">
+                </label>
+                <label class="block text-sm font-medium text-slate-700">
+                  Location <span class="text-rose-600">*</span>
+                  <input name="location" type="text" maxlength="160" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="e.g. Bengaluru / Remote">
+                </label>
+                <label class="block text-sm font-medium text-slate-700">
+                  Employment type <span class="text-rose-600">*</span>
+                  <select name="employmentType" required class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                    <option value="">Select type</option>
+                    <option value="full_time">Full-time</option>
+                    <option value="internship">Internship</option>
+                    <option value="contract">Contract</option>
+                  </select>
+                </label>
+                <label class="block text-sm font-medium text-slate-700">
+                  Application deadline <span class="text-rose-600">*</span>
+                  <input id="application-deadline" name="applicationDeadline" type="date" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                </label>
+                <label class="block text-sm font-medium text-slate-700 sm:col-span-2">
+                  Compensation / package <span class="font-normal text-slate-500">(optional)</span>
+                  <input name="compensation" type="text" maxlength="120" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="e.g. 8 LPA or stipend details">
+                </label>
+                <label class="block text-sm font-medium text-slate-700 sm:col-span-2">
+                  Job description <span class="text-rose-600">*</span>
+                  <textarea name="description" rows="4" maxlength="5000" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Describe the role and responsibilities"></textarea>
+                </label>
+                <label class="block text-sm font-medium text-slate-700 sm:col-span-2">
+                  Required skills <span class="font-normal text-slate-500">(optional)</span>
+                  <textarea name="requiredSkills" rows="2" maxlength="2000" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="e.g. JavaScript, SQL, communication"></textarea>
+                </label>
+              </div>
+              <p id="placement-form-message" class="hidden text-sm text-rose-700" role="alert"></p>
+              <div class="flex flex-wrap justify-end gap-3">
+                <button id="cancel-placement-button" type="button" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+                <button id="submit-placement-button" type="submit" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Publish placement</button>
+              </div>
+            </form>
+          </div>
+          <div id="placements-list" class="divide-y divide-slate-100 px-5">
+            <p class="py-8 text-center text-sm text-slate-500">Loading placement opportunities...</p>
+          </div>
+        </section>
+
+        <div class="grid gap-6 xl:grid-cols-2">
+          <section id="account-details" class="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 class="font-semibold">Company account details</h2>
+            <p class="mt-1 text-xs text-slate-500">Company and HR contact information</p>
+            <dl class="mt-5 space-y-4">
+              <div><dt class="text-xs text-slate-500">Company name</dt><dd id="account-company-name" class="mt-1 text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">HR contact</dt><dd id="account-hr-name" class="mt-1 text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">Email</dt><dd id="account-email" class="mt-1 break-words text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">Contact number</dt><dd id="account-phone" class="mt-1 text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">College</dt><dd id="account-college" class="mt-1 text-sm font-medium">—</dd></div>
+              <div>
+                <dt class="text-xs text-slate-500">Website</dt>
+                <dd class="mt-1"><a id="account-website" class="break-words text-sm font-semibold text-indigo-600 hover:underline" target="_blank" rel="noopener noreferrer">—</a></dd>
+              </div>
+            </dl>
+          </section>
+          <section id="candidates" class="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 class="font-semibold">Candidate activity</h2>
+            <p class="mt-1 text-xs text-slate-500">Selected and rejected students across your placements</p>
+            <div id="candidate-activity-list" class="mt-4 divide-y divide-slate-100">
+              <p class="py-8 text-center text-sm text-slate-500">Loading candidate activity...</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const dashboardStatus = document.getElementById('dashboard-status');
+    const dashboardStatusText = document.getElementById('dashboard-status-text');
+    const placementFormContainer = document.getElementById('placement-form-container');
+    const placementForm = document.getElementById('placement-form');
+    const placementFormMessage = document.getElementById('placement-form-message');
+    const placementsList = document.getElementById('placements-list');
+    const candidateActivityList = document.getElementById('candidate-activity-list');
+    const logoutButton = document.getElementById('logout-button');
+
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      try {
+        const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        if (!response.ok) throw new Error('Could not log out. Please try again.');
+        window.location.replace('login.html');
+      } catch (error) {
+        logoutButton.disabled = false;
+        showDashboardStatus(
+          error instanceof TypeError ? 'Could not reach the server. Please try again.' : error.message
+        );
+      }
+    });
+
+    function showDashboardStatus(text) {
+      dashboardStatusText.textContent = text;
+      dashboardStatus.classList.remove('hidden');
+    }
+
+    async function apiRequest(url, options = {}) {
+      const response = await fetch(url, { credentials: 'same-origin', ...options });
+      const result = await response.json();
+      if (response.status === 401) {
+        window.location.replace('login.html');
+        return null;
+      }
+      if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+      return result;
+    }
+
+    const eligibilityLabels = {
+      all_years: 'All years',
+      final_year: 'Final year',
+      year_1: '1st year',
+      year_2: '2nd year',
+      year_3: '3rd year',
+      year_4: '4th year'
+    };
+    const employmentLabels = {
+      full_time: 'Full-time',
+      internship: 'Internship',
+      contract: 'Contract'
+    };
+    const applicantStatusLabels = {
+      applied: 'Applied',
+      shortlisted: 'Shortlisted',
+      selected: 'Selected',
+      rejected: 'Rejected'
+    };
+    const applicantLoadingLabels = {
+      shortlisted: 'Shortlisting...',
+      selected: 'Selecting...',
+      rejected: 'Rejecting...'
+    };
+
+    function setActionLoading(button, label) {
+      const spinner = document.createElement('span');
+      spinner.className = 'dashboard-action-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span');
+      text.textContent = label;
+      button.replaceChildren(spinner, text);
+      button.setAttribute('aria-busy', 'true');
+    }
+
+    function resetActionButton(button, label) {
+      button.textContent = label;
+      button.removeAttribute('aria-busy');
+    }
+
+    function formatDeadline(value) {
+      const [year, month, day] = value.split('-').map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    function renderApplicants(applicants, container, opportunityId) {
+      container.replaceChildren();
+      if (!applicants.length) {
+        const empty = document.createElement('p');
+        empty.className = 'py-5 text-sm text-slate-500';
+        empty.textContent = 'No students have applied to this placement yet.';
+        container.append(empty);
+        return;
+      }
+
+      for (const applicant of applicants) {
+        const row = document.createElement('article');
+        row.className = 'border-t border-slate-100 py-4 first:border-t-0';
+        const heading = document.createElement('div');
+        heading.className = 'flex flex-wrap items-start justify-between gap-2';
+        const identity = document.createElement('div');
+        const name = document.createElement('h4');
+        name.className = 'text-sm font-semibold text-slate-900';
+        name.textContent = applicant.student.name;
+        const usn = document.createElement('p');
+        usn.className = 'mt-1 font-mono text-xs text-slate-500';
+        usn.textContent = applicant.student.usn;
+        identity.append(name, usn);
+        const status = document.createElement('span');
+        status.className = 'rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700';
+        status.textContent = applicantStatusLabels[applicant.status];
+        heading.append(identity, status);
+
+        const contact = document.createElement('p');
+        contact.className = 'mt-2 break-words text-xs text-slate-600';
+        contact.textContent = applicant.student.email;
+        const academic = document.createElement('p');
+        academic.className = 'mt-1 text-xs text-slate-600';
+        const previousLabel = applicant.student.previous_score_type === 'cgpa' ? 'CGPA' : '%';
+        academic.textContent =
+          `Last semester CGPA: ${Number(applicant.student.last_semester_cgpa).toFixed(2)} · 10th: ${Number(applicant.student.tenth_percentage).toFixed(2)}% · ${applicant.student.previous_qualification}: ${Number(applicant.student.previous_score).toFixed(2)} ${previousLabel}`;
+        row.append(heading, contact, academic);
+
+        if (applicant.status !== 'selected') {
+          const actions = document.createElement('div');
+          actions.className = 'mt-3 flex flex-wrap gap-2';
+          const actionButtons = [];
+          for (const [nextStatus, label] of [
+            ['shortlisted', 'Shortlist'],
+            ['selected', 'Select'],
+            ['rejected', 'Reject']
+          ]) {
+            if (applicant.status === nextStatus) continue;
+            const action = document.createElement('button');
+            action.type = 'button';
+            action.className = nextStatus === 'rejected'
+              ? 'dashboard-action-button rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50'
+              : 'dashboard-action-button rounded-md border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50';
+            action.textContent = label;
+            actionButtons.push({ button: action, label });
+            action.addEventListener('click', async () => {
+              for (const actionEntry of actionButtons) actionEntry.button.disabled = true;
+              setActionLoading(action, applicantLoadingLabels[nextStatus]);
+              try {
+                const result = await apiRequest(
+                  `/api/companies/opportunities/${opportunityId}/applicants/${applicant.id}/status`,
+                  {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: nextStatus })
+                  }
+                );
+                if (!result) return;
+                if (!result.application?.status) {
+                  throw new Error('The applicant status update could not be confirmed.');
+                }
+                applicant.status = result.application.status;
+                applicant.offer_letter_status = result.application.offer_letter_status;
+                applicant.offer_letter_sent_at = result.application.offer_letter_sent_at;
+                renderApplicants(applicants, container, opportunityId);
+                showDashboardStatus(
+                  result.message || `Applicant status updated to ${applicantStatusLabels[applicant.status]}.`
+                );
+                await loadCandidateActivity();
+              } catch (error) {
+                showDashboardStatus(error.message);
+                for (const actionEntry of actionButtons) {
+                  actionEntry.button.disabled = false;
+                  resetActionButton(actionEntry.button, actionEntry.label);
+                }
+              }
+            });
+            actions.append(action);
+          }
+          row.append(actions);
+        }
+        container.append(row);
+      }
+    }
+
+    function renderCandidateActivity(candidates) {
+      candidateActivityList.replaceChildren();
+      if (!candidates.length) {
+        const empty = document.createElement('p');
+        empty.className = 'py-8 text-center text-sm text-slate-500';
+        empty.textContent = 'No students have been selected or rejected yet.';
+        candidateActivityList.append(empty);
+        return;
+      }
+
+      for (const candidate of candidates) {
+        const row = document.createElement('article');
+        row.className = 'flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between';
+        const details = document.createElement('div');
+        const name = document.createElement('p');
+        name.className = 'text-sm font-semibold text-slate-900';
+        name.textContent = candidate.student.name;
+        const role = document.createElement('p');
+        role.className = 'mt-1 text-sm text-slate-700';
+        role.textContent = candidate.position_name;
+        const identity = document.createElement('p');
+        identity.className = 'mt-1 text-xs text-slate-500';
+        identity.textContent = `${candidate.student.usn} · ${candidate.student.email}`;
+        details.append(name, role, identity);
+
+        const outcome = document.createElement('div');
+        outcome.className = 'flex flex-col items-start gap-2 sm:items-end';
+        const status = document.createElement('span');
+        status.className = candidate.status === 'selected'
+          ? 'rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700'
+          : 'rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700';
+        status.textContent = applicantStatusLabels[candidate.status];
+        outcome.append(status);
+        if (candidate.status === 'selected') {
+          const offerLetter = document.createElement('span');
+          offerLetter.className = candidate.offer_letter_status === 'sent'
+            ? 'text-xs font-semibold text-emerald-700'
+            : 'text-xs text-amber-700';
+          offerLetter.textContent = candidate.offer_letter_status === 'sent'
+            ? 'Offer letter sent'
+            : candidate.offer_letter_status === 'sending'
+              ? 'Sending offer letter...'
+              : 'Offer letter not sent';
+          outcome.append(offerLetter);
+
+          if (candidate.offer_letter_status !== 'sent' && candidate.offer_letter_status !== 'sending') {
+            const sendButton = document.createElement('button');
+            sendButton.type = 'button';
+            sendButton.className = 'text-xs font-semibold text-indigo-700 hover:underline';
+            sendButton.textContent = candidate.offer_letter_status === 'failed'
+              ? 'Retry offer letter'
+              : 'Send offer letter';
+            sendButton.addEventListener('click', async () => {
+              sendButton.disabled = true;
+              try {
+                const result = await apiRequest(
+                  `/api/companies/opportunities/${candidate.opportunity_id}/applicants/${candidate.id}/offer-letter`,
+                  { method: 'POST' }
+                );
+                if (!result) return;
+                showDashboardStatus(result.message);
+                await loadCandidateActivity();
+              } catch (error) {
+                showDashboardStatus(error.message);
+                sendButton.disabled = false;
+              }
+            });
+            outcome.append(sendButton);
+          }
+        }
+        row.append(details, outcome);
+        candidateActivityList.append(row);
+      }
+    }
+
+    async function loadCandidateActivity() {
+      try {
+        const result = await apiRequest('/api/companies/candidate-activity');
+        if (result) renderCandidateActivity(result.candidates);
+      } catch (error) {
+        showDashboardStatus(error.message);
+        candidateActivityList.replaceChildren();
+        const unavailable = document.createElement('p');
+        unavailable.className = 'py-8 text-center text-sm text-slate-500';
+        unavailable.textContent = 'Candidate activity could not be loaded.';
+        candidateActivityList.append(unavailable);
+      }
+    }
+
+    function renderOpportunities(opportunities) {
+      placementsList.replaceChildren();
+      document.getElementById('active-opportunity-count').textContent =
+        opportunities.filter((opportunity) => opportunity.status === 'active').length;
+      if (!opportunities.length) {
+        const empty = document.createElement('p');
+        empty.className = 'py-8 text-center text-sm text-slate-500';
+        empty.textContent = 'No placement opportunities yet. Use Create placement to publish one.';
+        placementsList.append(empty);
+        return;
+      }
+
+      for (const opportunity of opportunities) {
+        const card = document.createElement('article');
+        card.className = 'py-5 first:pt-5 last:pb-5';
+        const heading = document.createElement('div');
+        heading.className = 'flex flex-wrap items-start justify-between gap-3';
+        const title = document.createElement('h3');
+        title.className = 'text-base font-semibold text-slate-900';
+        title.textContent = opportunity.position_name;
+        const status = document.createElement('span');
+        status.className = opportunity.status === 'active'
+          ? 'rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700'
+          : 'rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600';
+        status.textContent = opportunity.status === 'active' ? 'Active' : 'Closed';
+        heading.append(title, status);
+
+        const details = document.createElement('p');
+        details.className = 'mt-2 text-sm text-slate-600';
+        details.textContent =
+          `${eligibilityLabels[opportunity.eligibility_year]} · ${opportunity.number_of_positions} position(s) · ${opportunity.location} · ${employmentLabels[opportunity.employment_type]}`;
+
+        const deadline = document.createElement('p');
+        deadline.className = 'mt-1 text-xs text-slate-500';
+        deadline.textContent = `Apply by ${formatDeadline(opportunity.application_deadline)}`;
+        card.append(heading, details, deadline);
+
+        if (opportunity.compensation) {
+          const compensation = document.createElement('p');
+          compensation.className = 'mt-2 text-sm font-medium text-slate-700';
+          compensation.textContent = `Compensation: ${opportunity.compensation}`;
+          card.append(compensation);
+        }
+        const description = document.createElement('p');
+        description.className = 'mt-3 whitespace-pre-line text-sm text-slate-600';
+        description.textContent = opportunity.description;
+        card.append(description);
+
+        if (opportunity.required_skills) {
+          const skills = document.createElement('p');
+          skills.className = 'mt-2 text-sm text-slate-600';
+          skills.textContent = `Required skills: ${opportunity.required_skills}`;
+          card.append(skills);
+        }
+
+        const applicantSection = document.createElement('div');
+        applicantSection.className = 'mt-4 border-t border-slate-100 pt-4';
+        const applicantsButton = document.createElement('button');
+        applicantsButton.type = 'button';
+        applicantsButton.className = 'text-sm font-semibold text-indigo-700 hover:underline';
+        applicantsButton.textContent = 'View applicants';
+        const applicantsList = document.createElement('div');
+        applicantsList.className = 'mt-3 hidden rounded-lg bg-slate-50 px-3';
+        let applicantsLoaded = false;
+
+        async function loadApplicants() {
+          const result = await apiRequest(`/api/companies/opportunities/${opportunity.id}/applicants`);
+          if (!result) return;
+          applicantsLoaded = true;
+          applicantsButton.textContent = `Hide applicants (${result.applicants.length})`;
+          renderApplicants(result.applicants, applicantsList, opportunity.id);
+        }
+
+        applicantsButton.addEventListener('click', async () => {
+          const opening = applicantsList.classList.contains('hidden');
+          applicantsList.classList.toggle('hidden');
+          if (!opening) {
+            applicantsButton.textContent = 'View applicants';
+            return;
+          }
+          applicantsButton.textContent = 'Loading applicants...';
+          try {
+            if (!applicantsLoaded) await loadApplicants();
+            else {
+              applicantsButton.textContent =
+                `Hide applicants (${applicantsList.querySelectorAll('article').length})`;
+            }
+          } catch (error) {
+            applicantsButton.textContent = 'View applicants';
+            showDashboardStatus(error.message);
+            applicantsList.classList.add('hidden');
+          }
+        });
+        applicantSection.append(applicantsButton, applicantsList);
+        card.append(applicantSection);
+
+        const statusButton = document.createElement('button');
+        statusButton.type = 'button';
+        statusButton.className = 'mt-4 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50';
+        statusButton.textContent = opportunity.status === 'active' ? 'Close placement' : 'Reopen placement';
+        statusButton.addEventListener('click', async () => {
+          statusButton.disabled = true;
+          try {
+            const result = await apiRequest(
+              `/api/companies/opportunities/${opportunity.id}/status`,
+              {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: opportunity.status === 'active' ? 'closed' : 'active' })
+              }
+            );
+            if (!result) return;
+            await Promise.all([loadOpportunities(), loadCandidateActivity()]);
+          } catch (error) {
+            showDashboardStatus(error.message);
+            statusButton.disabled = false;
+          }
+        });
+        card.append(statusButton);
+        placementsList.append(card);
+      }
+    }
+
+    async function loadOpportunities() {
+      try {
+        const result = await apiRequest('/api/companies/opportunities');
+        if (!result) return;
+        if (!Number.isInteger(result.applicationsReceived)) {
+          throw new Error('Application totals are unavailable from the server. Restart the backend and refresh this page.');
+        }
+        document.getElementById('applications-received-count').textContent =
+          String(result.applicationsReceived);
+        renderOpportunities(result.opportunities);
+      } catch (error) {
+        showDashboardStatus(error.message);
+        placementsList.replaceChildren();
+        const unavailable = document.createElement('p');
+        unavailable.className = 'py-8 text-center text-sm text-slate-500';
+        unavailable.textContent = 'Placement opportunities could not be loaded.';
+        placementsList.append(unavailable);
+      }
+    }
+
+    function openPlacementForm() {
+      placementFormContainer.classList.remove('hidden');
+      placementForm.querySelector('[name="positionName"]').focus();
+      placementFormContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.getElementById('create-placement-button').addEventListener('click', openPlacementForm);
+    document.getElementById('create-placement-secondary').addEventListener('click', openPlacementForm);
+    document.getElementById('cancel-placement-button').addEventListener('click', () => {
+      placementFormContainer.classList.add('hidden');
+      placementFormMessage.classList.add('hidden');
+      placementForm.reset();
+    });
+
+    document.getElementById('application-deadline').min = new Date().toISOString().slice(0, 10);
+    placementForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      placementFormMessage.classList.add('hidden');
+      const submitButton = document.getElementById('submit-placement-button');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Publishing...';
+      const formValues = Object.fromEntries(new FormData(placementForm).entries());
+
+      try {
+        const result = await apiRequest('/api/companies/opportunities', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formValues)
+        });
+        if (!result) return;
+        placementForm.reset();
+        placementFormContainer.classList.add('hidden');
+        showDashboardStatus('Placement opportunity published.');
+        await loadOpportunities();
+      } catch (error) {
+        placementFormMessage.textContent = error.message;
+        placementFormMessage.classList.remove('hidden');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Publish placement';
+      }
+    });
+
+    async function loadCompanyCollegeName() {
+      try {
+        const result = await apiRequest('/api/auth/me');
+        if (!result) return;
+        if (result.role !== 'company') {
+          window.location.replace(result.redirectTo);
+          return;
+        }
+        document.getElementById('college-header-name').textContent = result.college.name;
+        const selectedCollege = document.getElementById('selected-college-name');
+        selectedCollege.textContent = result.college.name;
+        selectedCollege.title = result.college.name;
+        document.getElementById('account-company-name').textContent = result.account.name;
+        document.getElementById('account-hr-name').textContent = result.account.hrName;
+        document.getElementById('account-email').textContent = result.account.email;
+        document.getElementById('account-phone').textContent = result.account.contactNumber;
+        document.getElementById('account-college').textContent =
+          `${result.college.name} (${result.college.collegeCode})`;
+        const website = document.getElementById('account-website');
+        website.href = result.account.website;
+        website.textContent = result.account.website;
+        await Promise.all([loadOpportunities(), loadCandidateActivity()]);
+      } catch (error) {
+        document.getElementById('college-header-name').textContent = 'College unavailable';
+        showDashboardStatus(
+          error instanceof TypeError ? 'Could not reach the server while loading your company dashboard.' : error.message
+        );
+      }
+    }
+
+    loadCompanyCollegeName();
+  </script>
+  <script src="dashboard-navigation.js"></script>
+  <footer class="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
+    <p>Designed and developed by Sallauddin, Farhan, Kaif, and Hannan Khan.</p>
+  </footer>
+</body>
+</html>

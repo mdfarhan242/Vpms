@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('vpms-theme');
+      } catch (error) {
+        savedTheme = null;
+      }
+
+      var initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      root.setAttribute('data-theme', initialTheme);
+      root.classList.toggle('dark', initialTheme === 'dark');
+      window.vpmsThemeHasSavedPreference = savedTheme === 'dark' || savedTheme === 'light';
+
+      function syncButtons() {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          var isDark = root.getAttribute('data-theme') === 'dark';
+          button.setAttribute('aria-pressed', String(isDark));
+          button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+      }
+
+      window.setVpmsTheme = function (theme) {
+        var nextTheme = theme === 'dark' ? 'dark' : 'light';
+        var previousTheme = root.getAttribute('data-theme');
+        root.setAttribute('data-theme', nextTheme);
+        root.classList.toggle('dark', nextTheme === 'dark');
+        window.vpmsThemeHasSavedPreference = true;
+        try {
+          localStorage.setItem('vpms-theme', nextTheme);
+        } catch (error) {
+          window.vpmsThemeHasSavedPreference = false;
+        }
+        syncButtons();
+        if (previousTheme !== nextTheme) {
+          window.dispatchEvent(new CustomEvent('vpms-theme-change', { detail: nextTheme }));
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            window.setVpmsTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+          });
+        });
+        syncButtons();
+      });
+    })();
+  </script>
+  <title>College TPO Sign Up | VPMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light; --theme-bg: #fff; --theme-surface: #fff; --theme-alt: #f5f5f7;
+      --theme-text: #1d1d1f; --theme-secondary: #3a3a3c; --theme-muted: #6e6e73;
+      --theme-line: #d2d2d7; --theme-blue: #0071e3; --theme-blue-hover: #0077ed;
+      --theme-blue-soft: #edf5ff; --theme-nav: rgba(255,255,255,.84);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --theme-bg: #000; --theme-surface: #161617; --theme-alt: #1c1c1e;
+      --theme-text: #f5f5f7; --theme-secondary: #d1d1d6; --theme-muted: #a1a1a6;
+      --theme-line: #424245; --theme-blue: #2997ff; --theme-blue-hover: #47a6ff;
+      --theme-blue-soft: #10243a; --theme-nav: rgba(22,22,23,.84);
+    }
+    html[data-theme] body {
+      background: var(--theme-bg); color: var(--theme-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    }
+    body > header {
+      position: sticky; top: 0; z-index: 20; border-color: var(--theme-line) !important;
+      background: var(--theme-nav) !important; -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+    html[data-theme] .bg-white,
+    html[data-theme] [class~="bg-white/80"],
+    html[data-theme] [class~="bg-white/90"] { background-color: var(--theme-surface) !important; }
+    html[data-theme] .bg-slate-50,
+    html[data-theme] .bg-slate-100 { background-color: var(--theme-alt) !important; }
+    html[data-theme] .text-slate-900,
+    html[data-theme] .text-slate-800 { color: var(--theme-text) !important; }
+    html[data-theme] .text-slate-700,
+    html[data-theme] .text-slate-600 { color: var(--theme-secondary) !important; }
+    html[data-theme] .text-slate-500,
+    html[data-theme] .text-slate-400 { color: var(--theme-muted) !important; }
+    html[data-theme] .border-slate-100,
+    html[data-theme] .border-slate-200,
+    html[data-theme] .border-slate-300 { border-color: var(--theme-line) !important; }
+    html[data-theme] .bg-indigo-50 { background-color: var(--theme-blue-soft) !important; }
+    html[data-theme] .text-indigo-600,
+    html[data-theme] .text-indigo-700 { color: var(--theme-blue) !important; }
+    html[data-theme] .bg-indigo-600 { background-color: var(--theme-blue) !important; }
+    html[data-theme] [class~="hover:bg-indigo-700"]:hover { background-color: var(--theme-blue-hover) !important; }
+    html[data-theme] input,
+    html[data-theme] select,
+    html[data-theme] textarea { color: var(--theme-text); }
+    html[data-theme] input::placeholder,
+    html[data-theme] textarea::placeholder { color: var(--theme-muted); }
+    html[data-theme] :focus-visible { outline: 2px solid var(--theme-blue); outline-offset: 3px; }
+    html[data-theme] .rounded-2xl { border-radius: 24px; }
+    html[data-theme] .rounded-xl { border-radius: 16px; }
+    html[data-theme] .rounded-lg { border-radius: 12px; }
+    .theme-toggle {
+      display: inline-flex; width: 36px; height: 36px; flex: 0 0 auto; align-items: center;
+      justify-content: center; padding: 0; border: 1px solid var(--theme-line); border-radius: 50%;
+      background: var(--theme-surface); color: var(--theme-text); cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+    .theme-toggle:hover { background: var(--theme-alt); transform: translateY(-1px); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <style>
+    body > header > div {
+      max-width: 980px !important;
+      height: 56px !important;
+    }
+
+    main {
+      max-width: 780px !important;
+      padding-top: 40px !important;
+      padding-bottom: 56px !important;
+    }
+
+    main > div:first-child {
+      margin-bottom: 30px !important;
+      text-align: left;
+    }
+
+    main > div:first-child > div:first-child {
+      border-radius: 14px !important;
+    }
+
+    main > form {
+      padding: clamp(20px, 4vw, 34px) !important;
+      border-color: var(--theme-line) !important;
+      border-radius: 26px !important;
+      background: var(--theme-surface) !important;
+      box-shadow: 0 18px 48px rgba(20, 20, 30, 0.08) !important;
+    }
+
+    main > form > section {
+      padding: 22px;
+      border: 1px solid var(--theme-line);
+      border-radius: 20px;
+      background: var(--theme-alt);
+    }
+
+    main > form > section h2 {
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    main > form input,
+    main > form select {
+      min-height: 48px;
+      border-radius: 12px !important;
+      border-color: var(--theme-line) !important;
+      background: var(--theme-surface) !important;
+    }
+
+    main > form button[type="submit"] {
+      min-height: 50px;
+      border-radius: 999px !important;
+      background: var(--theme-blue) !important;
+      transition: transform 160ms ease, background-color 160ms ease;
+    }
+
+    main > form button[type="submit"]:hover {
+      transform: translateY(-1px);
+      background: var(--theme-blue-hover) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <a href="index.html" class="flex items-center gap-2.5" aria-label="VPMS home">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">V</span>
+        <span>
+          <span class="block font-bold tracking-tight">VPMS</span>
+          <span class="block text-[10px] text-slate-500">Virtual Placement Management System</span>
+        </span>
+      </a>
+      <div class="flex items-center gap-3">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <a href="login.html" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">Log in</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
+    <div class="auth-enter mb-8 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-2xl" aria-hidden="true">🏫</div>
+      <h1 class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">Register your college</h1>
+      <p class="mt-2 text-sm text-slate-600">Create a TPO account to manage your college's placement workspace.</p>
+    </div>
+
+    <form id="tpo-signup-form" method="post" action="/api/tpos/signup" class="auth-form space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <section aria-labelledby="college-details-heading">
+        <h2 id="college-details-heading" class="text-base font-semibold">College details</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="college-name" class="mb-1.5 block text-sm font-medium">College name</label>
+            <input id="college-name" name="collegeName" type="text" autocomplete="organization" required maxlength="160"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="Full name of your college">
+          </div>
+          <div>
+            <label for="college-id" class="mb-1.5 block text-sm font-medium">College ID</label>
+            <input id="college-id" name="collegeId" type="text" required minlength="2" maxlength="20"
+              pattern="[A-Za-z0-9_-]{2,20}" title="Use 2 to 20 letters, numbers, hyphens, or underscores."
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm uppercase outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="e.g. VNEC">
+            <p class="mt-1 text-xs text-slate-500">Choose a unique ID for your college.</p>
+          </div>
+          <div>
+            <label for="college-website" class="mb-1.5 block text-sm font-medium">College website link</label>
+            <input id="college-website" name="website" type="url" autocomplete="url" required maxlength="2048"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="https://www.example.edu">
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="contact-details-heading">
+        <h2 id="contact-details-heading" class="text-base font-semibold">College contacts</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="tpo-name" class="mb-1.5 block text-sm font-medium">College TPO name</label>
+            <input id="tpo-name" name="tpoName" type="text" autocomplete="name" required maxlength="100"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="Full name of the TPO">
+          </div>
+          <div>
+            <label for="principal-name" class="mb-1.5 block text-sm font-medium">Principal name</label>
+            <input id="principal-name" name="principalName" type="text" required maxlength="100"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="Full name of the principal">
+          </div>
+          <div>
+            <label for="college-email" class="mb-1.5 block text-sm font-medium">College / TPO email address</label>
+            <input id="college-email" name="email" type="email" autocomplete="email" required maxlength="254"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="tpo@example.edu">
+          </div>
+          <div>
+            <label for="contact-number" class="mb-1.5 block text-sm font-medium">Contact number</label>
+            <input id="contact-number" name="contactNumber" type="tel" autocomplete="tel" required maxlength="30"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="+91 98765 43210">
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="password-heading">
+        <h2 id="password-heading" class="text-base font-semibold">Set a password</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="password" class="mb-1.5 block text-sm font-medium">Password</label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="At least 8 characters">
+          </div>
+          <div>
+            <label for="confirm-password" class="mb-1.5 block text-sm font-medium">Confirm password</label>
+            <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+              placeholder="Re-enter your password">
+          </div>
+        </div>
+      </section>
+
+      <p id="form-message" class="auth-form-message hidden rounded-lg border px-3 py-2.5 text-sm" role="status" aria-live="polite"></p>
+      <button type="submit"
+        class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        <span id="submit-spinner" class="auth-spinner is-hidden" aria-hidden="true"></span>
+        <span id="submit-label">Register college</span>
+      </button>
+      <p class="text-center text-xs leading-5 text-slate-500">Your password is managed securely by Supabase Auth.</p>
+    </form>
+
+    <p class="auth-enter auth-enter-later mt-6 text-center text-sm text-slate-600">
+      Already registered?
+      <a href="login.html" class="font-semibold text-indigo-600 hover:underline">Log in</a>
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById('tpo-signup-form');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirm-password');
+    const formMessage = document.getElementById('form-message');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const submitSpinner = document.getElementById('submit-spinner');
+    const submitLabel = document.getElementById('submit-label');
+    const idleSubmitLabel = submitLabel.textContent;
+
+    function showMessage(message, type) {
+      formMessage.textContent = message;
+      formMessage.className = type === 'success'
+        ? 'auth-form-message rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800'
+        : type === 'info'
+          ? 'auth-form-message rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-800'
+          : 'auth-form-message rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800';
+    }
+
+    function validatePasswords() {
+      confirmPassword.setCustomValidity(
+        confirmPassword.value && confirmPassword.value !== password.value
+          ? 'Passwords do not match.'
+          : ''
+      );
+    }
+
+    password.addEventListener('input', validatePasswords);
+    confirmPassword.addEventListener('input', validatePasswords);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      validatePasswords();
+      if (!form.reportValidity()) return;
+
+      submitButton.disabled = true;
+      submitButton.setAttribute('aria-busy', 'true');
+      submitSpinner.classList.remove('is-hidden');
+      submitLabel.textContent = 'Registering college...';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
+        });
+
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error('The server returned an invalid response.');
+        }
+
+        if (!response.ok) {
+          throw new Error(result.error || 'College registration could not be completed.');
+        }
+
+        showMessage(result.message, response.status === 202 ? 'info' : 'success');
+        password.value = '';
+        confirmPassword.value = '';
+      } catch (error) {
+        showMessage(
+          error instanceof TypeError
+            ? 'Unable to reach the server. Please try again.'
+            : error.message,
+          'error'
+        );
+      } finally {
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+        submitSpinner.classList.add('is-hidden');
+        submitLabel.textContent = idleSubmitLabel;
+      }
+    });
+  </script>
+  <footer class="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
+    <p>Designed and developed by Sallauddin, Farhan, Kaif, and Hannan Khan.</p>
+  </footer>
+</body>
+</html>

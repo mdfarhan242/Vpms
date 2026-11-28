@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('vpms-theme');
+      } catch (error) {
+        savedTheme = null;
+      }
+
+      var initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      root.setAttribute('data-theme', initialTheme);
+      root.classList.toggle('dark', initialTheme === 'dark');
+      window.vpmsThemeHasSavedPreference = savedTheme === 'dark' || savedTheme === 'light';
+
+      function syncButtons() {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          var isDark = root.getAttribute('data-theme') === 'dark';
+          button.setAttribute('aria-pressed', String(isDark));
+          button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+      }
+
+      window.setVpmsTheme = function (theme) {
+        var nextTheme = theme === 'dark' ? 'dark' : 'light';
+        var previousTheme = root.getAttribute('data-theme');
+        root.setAttribute('data-theme', nextTheme);
+        root.classList.toggle('dark', nextTheme === 'dark');
+        window.vpmsThemeHasSavedPreference = true;
+        try {
+          localStorage.setItem('vpms-theme', nextTheme);
+        } catch (error) {
+          window.vpmsThemeHasSavedPreference = false;
+        }
+        syncButtons();
+        if (previousTheme !== nextTheme) {
+          window.dispatchEvent(new CustomEvent('vpms-theme-change', { detail: nextTheme }));
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            window.setVpmsTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+          });
+        });
+        syncButtons();
+      });
+    })();
+  </script>
+  <title>Student Dashboard | VPMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light; --theme-bg: #fff; --theme-surface: #fff; --theme-alt: #f5f5f7;
+      --theme-text: #1d1d1f; --theme-secondary: #3a3a3c; --theme-muted: #6e6e73;
+      --theme-line: #d2d2d7; --theme-blue: #0071e3; --theme-blue-hover: #0077ed;
+      --theme-blue-soft: #edf5ff; --theme-nav: rgba(255,255,255,.84);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --theme-bg: #000; --theme-surface: #161617; --theme-alt: #1c1c1e;
+      --theme-text: #f5f5f7; --theme-secondary: #d1d1d6; --theme-muted: #a1a1a6;
+      --theme-line: #424245; --theme-blue: #2997ff; --theme-blue-hover: #47a6ff;
+      --theme-blue-soft: #10243a; --theme-nav: rgba(22,22,23,.84);
+    }
+    html[data-theme] body {
+      background: var(--theme-bg); color: var(--theme-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    }
+    body > header {
+      position: sticky; top: 0; z-index: 20; border-color: var(--theme-line) !important;
+      background: var(--theme-nav) !important; -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+    html[data-theme] .bg-white,
+    html[data-theme] [class~="bg-white/80"],
+    html[data-theme] [class~="bg-white/90"] { background-color: var(--theme-surface) !important; }
+    html[data-theme] .bg-slate-50,
+    html[data-theme] .bg-slate-100 { background-color: var(--theme-alt) !important; }
+    html[data-theme] .text-slate-900,
+    html[data-theme] .text-slate-800 { color: var(--theme-text) !important; }
+    html[data-theme] .text-slate-700,
+    html[data-theme] .text-slate-600 { color: var(--theme-secondary) !important; }
+    html[data-theme] .text-slate-500,
+    html[data-theme] .text-slate-400 { color: var(--theme-muted) !important; }
+    html[data-theme] .border-slate-100,
+    html[data-theme] .border-slate-200,
+    html[data-theme] .border-slate-300 { border-color: var(--theme-line) !important; }
+    html[data-theme] .bg-indigo-50 { background-color: var(--theme-blue-soft) !important; }
+    html[data-theme] .text-indigo-600,
+    html[data-theme] .text-indigo-700 { color: var(--theme-blue) !important; }
+    html[data-theme] .bg-indigo-600 { background-color: var(--theme-blue) !important; }
+    html[data-theme] [class~="hover:bg-indigo-700"]:hover { background-color: var(--theme-blue-hover) !important; }
+    html[data-theme] input,
+    html[data-theme] select,
+    html[data-theme] textarea { color: var(--theme-text); }
+    html[data-theme] input::placeholder,
+    html[data-theme] textarea::placeholder { color: var(--theme-muted); }
+    html[data-theme] :focus-visible { outline: 2px solid var(--theme-blue); outline-offset: 3px; }
+    html[data-theme] .rounded-2xl { border-radius: 24px; }
+    html[data-theme] .rounded-xl { border-radius: 16px; }
+    html[data-theme] .rounded-lg { border-radius: 12px; }
+    .theme-toggle {
+      display: inline-flex; width: 36px; height: 36px; flex: 0 0 auto; align-items: center;
+      justify-content: center; padding: 0; border: 1px solid var(--theme-line); border-radius: 50%;
+      background: var(--theme-surface); color: var(--theme-text); cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+    .theme-toggle:hover { background: var(--theme-alt); transform: translateY(-1px); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    body > header > div {
+      max-width: 1160px !important;
+      height: 64px !important;
+    }
+    body > main {
+      max-width: 1160px !important;
+      padding-top: 36px !important;
+      padding-bottom: 64px !important;
+    }
+    body > main > .grid {
+      grid-template-columns: 196px minmax(0, 1fr);
+      gap: 28px !important;
+    }
+    body > main aside {
+      position: sticky;
+      top: 82px;
+      padding: 12px !important;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.045);
+    }
+    body > main aside nav a {
+      padding: 11px 12px;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    body > main > .grid > div.min-w-0 > section:first-child {
+      padding: clamp(22px, 4vw, 34px);
+      border: 1px solid var(--theme-line);
+      border-radius: 24px;
+      background: var(--theme-alt);
+    }
+    body > main > .grid > div.min-w-0 > section:first-child h1 {
+      max-width: 700px;
+      font-size: clamp(1.8rem, 3.5vw, 2.45rem);
+      letter-spacing: -0.045em;
+    }
+    body > main [aria-label*="summary"] > article {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.045);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    body > main [aria-label*="summary"] > article::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--theme-blue);
+      content: "";
+    }
+    body > main [aria-label*="summary"] > article:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(20, 20, 30, 0.08);
+    }
+    body > main section[id] {
+      scroll-margin-top: 84px;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.04);
+    }
+    body > main section[id] > div:first-child {
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+    body > main section[id] h2 {
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    body > main input,
+    body > main select,
+    body > main textarea {
+      border-color: var(--theme-line);
+      border-radius: 12px;
+      background-color: var(--theme-surface);
+    }
+    @media (max-width: 1023px) {
+      body > main > .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body > main aside {
+        position: static;
+      }
+      body > main aside nav {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+      body > main aside nav a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 520px) {
+      body > header > div {
+        gap: 8px;
+      }
+      body > header > div > a[aria-label="VPMS home"] > span:nth-child(2) span:nth-child(2) {
+        display: none;
+      }
+      body > header > div > div {
+        gap: 6px;
+      }
+      body > header #college-header-name {
+        display: none;
+      }
+      body > header #logout-button {
+        padding: 7px 9px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <a href="index.html" class="flex items-center gap-2.5" aria-label="VPMS home">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">V</span>
+        <span>
+          <span class="block font-bold tracking-tight">VPMS</span>
+          <span class="block text-[10px] text-slate-500">Virtual Placement Management System</span>
+        </span>
+      </a>
+      <div class="flex items-center gap-3">
+        <span id="college-header-name" class="max-w-[50vw] truncate rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">Loading college...</span>
+        <a href="#account-details" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-600" aria-label="View account details">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-indigo-700" aria-hidden="true">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span class="hidden pr-2 sm:inline">Account</span>
+        </a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <button id="logout-button" type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="overview" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-3">
+        <p class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Student menu</p>
+        <nav class="space-y-1" aria-label="Student dashboard">
+          <a href="#overview" aria-current="page" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Overview</a>
+          <a href="#applications" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Applications</a>
+          <a href="#opportunities" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Opportunities</a>
+          <a href="#account-details" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Profile</a>
+        </nav>
+      </aside>
+
+      <div class="min-w-0 space-y-6">
+        <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="text-sm font-semibold text-indigo-600">Student workspace</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Your placement dashboard</h1>
+            <p class="mt-2 text-sm text-slate-600">Track your profile, applications, and opportunities from your college.</p>
+          </div>
+        </section>
+
+        <div id="dashboard-status" class="hidden flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status" aria-live="polite">
+          <span class="font-bold" aria-hidden="true">!</span>
+          <p id="dashboard-status-text"></p>
+        </div>
+
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Student summary">
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="indigo">
+            <div class="metric-card__heading"><p>Open opportunities</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-5 5h2m-11 0h18"/></svg></span></div>
+            <p id="open-opportunities-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700" aria-live="polite">—</p>
+            <p class="mt-2 text-xs text-slate-500">Active roles shared by your college</p>
+          </article>
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="blue">
+            <div class="metric-card__heading"><p>Applications</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l4 4v12H4V4h4Zm7 0v5h5M8 13h8m-8 4h8"/></svg></span></div>
+            <p id="application-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700" aria-live="polite">—</p>
+            <p class="mt-2 text-xs text-slate-500">Your submitted applications</p>
+          </article>
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="green">
+            <div class="metric-card__heading"><p>Last semester CGPA</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5-9 5-9-5Zm4 2.2V16c2.8 2.7 7.2 2.7 10 0v-4.8M21 9v6"/></svg></span></div>
+            <p id="student-cgpa" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700" aria-live="polite">—</p>
+            <p class="mt-2 text-xs text-slate-500">From your student profile</p>
+          </article>
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="violet">
+            <div class="metric-card__heading"><p>Placement status</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></span></div>
+            <p id="student-placement-status" class="metric-card__value mt-3 text-lg font-bold text-indigo-700" aria-live="polite">—</p>
+            <p class="mt-2 text-xs text-slate-500">Your current placement progress</p>
+          </article>
+        </section>
+
+        <section id="applications" class="rounded-2xl border border-slate-200 bg-white">
+          <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div>
+              <h2 class="font-semibold">My applications</h2>
+              <p class="mt-1 text-xs text-slate-500">Track the status of your submitted applications</p>
+            </div>
+          </div>
+          <div id="student-applications-list" class="divide-y divide-slate-100 px-5">
+            <p class="py-8 text-center text-sm text-slate-500">Loading your applications...</p>
+          </div>
+        </section>
+
+        <section id="opportunities" class="rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 class="font-semibold">Available placement opportunities</h2>
+          <p class="mt-1 text-xs text-slate-500">Active roles shared by companies registered with your college. Review the eligibility before applying.</p>
+          <div id="student-opportunities-list" class="mt-5 divide-y divide-slate-100">
+            <p class="py-8 text-center text-sm text-slate-500">Loading available opportunities...</p>
+          </div>
+        </section>
+
+        <section id="account-details" class="rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 class="font-semibold">Student account details</h2>
+          <p class="mt-1 text-xs text-slate-500">Your contact and academic information</p>
+          <dl class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div><dt class="text-xs text-slate-500">Full name</dt><dd id="account-name" class="mt-1 text-sm font-medium">—</dd></div>
+            <div><dt class="text-xs text-slate-500">Email</dt><dd id="account-email" class="mt-1 break-words text-sm font-medium">—</dd></div>
+            <div><dt class="text-xs text-slate-500">USN</dt><dd id="account-usn" class="mt-1 text-sm font-medium">—</dd></div>
+            <div><dt class="text-xs text-slate-500">College</dt><dd id="account-college" class="mt-1 text-sm font-medium">—</dd></div>
+            <div><dt class="text-xs text-slate-500">Last semester CGPA</dt><dd id="account-cgpa" class="mt-1 text-sm font-medium">—</dd></div>
+            <div><dt class="text-xs text-slate-500">10th percentage</dt><dd id="account-tenth" class="mt-1 text-sm font-medium">—</dd></div>
+            <div><dt class="text-xs text-slate-500">Qualification</dt><dd id="account-qualification" class="mt-1 text-sm font-medium">—</dd></div>
+            <div><dt class="text-xs text-slate-500">Previous result</dt><dd id="account-previous-score" class="mt-1 text-sm font-medium">—</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    const dashboardStatus = document.getElementById('dashboard-status');
+    const dashboardStatusText = document.getElementById('dashboard-status-text');
+    const applicationsList = document.getElementById('student-applications-list');
+    const opportunitiesList = document.getElementById('student-opportunities-list');
+    const logoutButton = document.getElementById('logout-button');
+
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      try {
+        const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        if (!response.ok) throw new Error('Could not log out. Please try again.');
+        window.location.replace('login.html');
+      } catch (error) {
+        logoutButton.disabled = false;
+        showDashboardStatus(
+          error instanceof TypeError ? 'Could not reach the server. Please try again.' : error.message
+        );
+      }
+    });
+
+    const applicationStatusLabels = {
+      applied: 'Applied',
+      shortlisted: 'Shortlisted',
+      selected: 'Selected',
+      rejected: 'Rejected'
+    };
+    const eligibilityLabels = {
+      all_years: 'All years',
+      final_year: 'Final year',
+      year_1: '1st year',
+      year_2: '2nd year',
+      year_3: '3rd year',
+      year_4: '4th year'
+    };
+    const employmentLabels = {
+      full_time: 'Full-time',
+      internship: 'Internship',
+      contract: 'Contract'
+    };
+
+    function getPlacementStatus(applications) {
+      if (applications.some((application) => application.status === 'selected')) return 'Placed';
+      if (applications.some((application) => ['applied', 'shortlisted'].includes(application.status))) {
+        return 'In progress';
+      }
+      return applications.length ? 'Not selected' : 'Not applied';
+    }
+
+    function showDashboardStatus(text) {
+      dashboardStatusText.textContent = text;
+      dashboardStatus.classList.remove('hidden');
+    }
+
+    function showListError(container, text) {
+      const error = document.createElement('p');
+      error.className = 'py-8 text-center text-sm text-slate-500';
+      error.textContent = text;
+      container.replaceChildren(error);
+    }
+
+    async function apiRequest(url, options = {}) {
+      const response = await fetch(url, { credentials: 'same-origin', ...options });
+      const result = await response.json();
+      if (response.status === 401) {
+        window.location.replace('login.html');
+        return null;
+      }
+      if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+      return result;
+    }
+
+    function formatDate(value) {
+      const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    function renderApplications(applications) {
+      document.getElementById('application-count').textContent = String(applications.length);
+      document.getElementById('student-placement-status').textContent = getPlacementStatus(applications);
+      applicationsList.replaceChildren();
+      if (!applications.length) {
+        const empty = document.createElement('p');
+        empty.className = 'py-8 text-center text-sm text-slate-500';
+        empty.textContent = 'You have not applied to any placement opportunities yet.';
+        applicationsList.append(empty);
+        return;
+      }
+
+      for (const application of applications) {
+        const row = document.createElement('article');
+        row.className = 'flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between';
+        const details = document.createElement('div');
+        const title = document.createElement('p');
+        title.className = 'text-sm font-semibold text-slate-800';
+        title.textContent = application.opportunity.position_name;
+        const company = document.createElement('p');
+        company.className = 'mt-1 text-xs text-slate-500';
+        company.textContent = application.company_name;
+        const submitted = document.createElement('p');
+        submitted.className = 'mt-1 text-xs text-slate-500';
+        submitted.textContent = `Applied ${formatDate(application.created_at)}`;
+        details.append(title, company, submitted);
+
+        const status = document.createElement('span');
+        status.className = 'w-fit rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700';
+        status.textContent = applicationStatusLabels[application.status];
+        row.append(details, status);
+        applicationsList.append(row);
+      }
+    }
+
+    function renderOpportunities(opportunities) {
+      document.getElementById('open-opportunities-count').textContent = String(opportunities.length);
+      opportunitiesList.replaceChildren();
+      if (!opportunities.length) {
+        const empty = document.createElement('p');
+        empty.className = 'py-8 text-center text-sm text-slate-500';
+        empty.textContent = 'There are no active placement opportunities from your college right now.';
+        opportunitiesList.append(empty);
+        return;
+      }
+
+      for (const opportunity of opportunities) {
+        const card = document.createElement('article');
+        card.className = 'py-5 first:pt-0 last:pb-0';
+        const title = document.createElement('h3');
+        title.className = 'text-base font-semibold text-slate-900';
+        title.textContent = opportunity.position_name;
+        const company = document.createElement('p');
+        company.className = 'mt-1 text-sm font-medium text-indigo-700';
+        company.textContent = opportunity.company_name;
+        const details = document.createElement('p');
+        details.className = 'mt-2 text-sm text-slate-600';
+        details.textContent =
+          `${eligibilityLabels[opportunity.eligibility_year]} · ${opportunity.number_of_positions} position(s) · ${opportunity.location} · ${employmentLabels[opportunity.employment_type]}`;
+        const deadline = document.createElement('p');
+        deadline.className = 'mt-1 text-xs text-slate-500';
+        deadline.textContent = `Apply by ${formatDate(opportunity.application_deadline)}`;
+        card.append(title, company, details, deadline);
+
+        if (opportunity.compensation) {
+          const compensation = document.createElement('p');
+          compensation.className = 'mt-2 text-sm font-medium text-slate-700';
+          compensation.textContent = `Compensation: ${opportunity.compensation}`;
+          card.append(compensation);
+        }
+        const description = document.createElement('p');
+        description.className = 'mt-3 whitespace-pre-line text-sm text-slate-600';
+        description.textContent = opportunity.description;
+        card.append(description);
+
+        if (opportunity.required_skills) {
+          const skills = document.createElement('p');
+          skills.className = 'mt-2 text-sm text-slate-600';
+          skills.textContent = `Required skills: ${opportunity.required_skills}`;
+          card.append(skills);
+        }
+
+        if (opportunity.application_status) {
+          const status = document.createElement('p');
+          status.className = 'mt-4 text-sm font-semibold text-indigo-700';
+          status.textContent = `Application status: ${applicationStatusLabels[opportunity.application_status]}`;
+          card.append(status);
+        } else {
+          const applyButton = document.createElement('button');
+          applyButton.type = 'button';
+          applyButton.className = 'mt-4 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-400';
+          applyButton.textContent = 'Apply now';
+          applyButton.addEventListener('click', async () => {
+            applyButton.disabled = true;
+            applyButton.textContent = 'Submitting...';
+            try {
+              const result = await apiRequest(
+                `/api/students/opportunities/${opportunity.id}/apply`,
+                { method: 'POST' }
+              );
+              if (!result) return;
+              showDashboardStatus('Your application has been submitted.');
+              await loadStudentApplications();
+              await loadStudentOpportunities();
+            } catch (error) {
+              showDashboardStatus(error.message);
+              applyButton.disabled = false;
+              applyButton.textContent = 'Apply now';
+            }
+          });
+          card.append(applyButton);
+        }
+        opportunitiesList.append(card);
+      }
+    }
+
+    async function loadStudentApplications() {
+      try {
+        const result = await apiRequest('/api/students/applications');
+        if (result) renderApplications(result.applications);
+      } catch (error) {
+        showDashboardStatus(error.message);
+        showListError(applicationsList, 'Your applications could not be loaded.');
+      }
+    }
+
+    async function loadStudentOpportunities() {
+      try {
+        const result = await apiRequest('/api/students/opportunities');
+        if (result) renderOpportunities(result.opportunities);
+      } catch (error) {
+        showDashboardStatus(error.message);
+        showListError(opportunitiesList, 'Placement opportunities could not be loaded.');
+      }
+    }
+
+    async function loadStudentCollegeName() {
+      try {
+        const result = await apiRequest('/api/auth/me');
+        if (!result) return;
+        if (result.role !== 'student') {
+          window.location.replace(result.redirectTo);
+          return;
+        }
+        document.getElementById('college-header-name').textContent = result.college.name;
+        document.getElementById('account-name').textContent = result.account.name;
+        document.getElementById('account-email').textContent = result.account.email;
+        document.getElementById('account-usn').textContent = result.account.usn;
+        document.getElementById('account-college').textContent = `${result.college.name} (${result.college.collegeCode})`;
+        const cgpa = Number(result.account.lastSemesterCgpa).toFixed(2);
+        document.getElementById('student-cgpa').textContent = cgpa;
+        document.getElementById('account-cgpa').textContent = cgpa;
+        document.getElementById('account-tenth').textContent = `${Number(result.account.tenthPercentage).toFixed(2)}%`;
+        document.getElementById('account-qualification').textContent = result.account.previousQualification;
+        const scoreLabel = result.account.previousScoreType === 'cgpa' ? 'CGPA' : '%';
+        document.getElementById('account-previous-score').textContent =
+          `${Number(result.account.previousScore).toFixed(2)} ${scoreLabel}`;
+        await Promise.all([loadStudentApplications(), loadStudentOpportunities()]);
+      } catch (error) {
+        document.getElementById('college-header-name').textContent = 'College unavailable';
+        showDashboardStatus(
+          error instanceof TypeError ? 'Could not reach the server while loading your student dashboard.' : error.message
+        );
+      }
+    }
+
+    loadStudentCollegeName();
+  </script>
+  <script src="dashboard-navigation.js"></script>
+  <footer class="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
+    <p>Designed and developed by Sallauddin, Farhan, Kaif, and Hannan Khan.</p>
+  </footer>
+</body>
+</html>

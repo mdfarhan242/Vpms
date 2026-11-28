@@ -1,0 +1,77 @@
+@keyframes auth-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auth-enter {
+  animation: auth-enter 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.auth-enter-late {
+  animation-delay: 90ms;
+}
+
+.auth-enter-later {
+  animation-delay: 170ms;
+}
+
+.auth-form {
+  animation: auth-enter 540ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms both;
+}
+
+.auth-form-message:not(.hidden) {
+  animation: auth-enter 220ms ease-out both;
+}
+
+.auth-spinner {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: auth-spin 700ms linear infinite;
+}
+
+.auth-spinner.is-hidden {
+  display: none;
+}
+
+.auth-loading-status {
+  min-height: 1rem;
+}
+
+.signup-card {
+  animation: auth-enter 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.signup-card:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.signup-card:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

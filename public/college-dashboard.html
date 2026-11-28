@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('vpms-theme');
+      } catch (error) {
+        savedTheme = null;
+      }
+
+      var initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      root.setAttribute('data-theme', initialTheme);
+      root.classList.toggle('dark', initialTheme === 'dark');
+      window.vpmsThemeHasSavedPreference = savedTheme === 'dark' || savedTheme === 'light';
+
+      function syncButtons() {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          var isDark = root.getAttribute('data-theme') === 'dark';
+          button.setAttribute('aria-pressed', String(isDark));
+          button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+      }
+
+      window.setVpmsTheme = function (theme) {
+        var nextTheme = theme === 'dark' ? 'dark' : 'light';
+        var previousTheme = root.getAttribute('data-theme');
+        root.setAttribute('data-theme', nextTheme);
+        root.classList.toggle('dark', nextTheme === 'dark');
+        window.vpmsThemeHasSavedPreference = true;
+        try {
+          localStorage.setItem('vpms-theme', nextTheme);
+        } catch (error) {
+          window.vpmsThemeHasSavedPreference = false;
+        }
+        syncButtons();
+        if (previousTheme !== nextTheme) {
+          window.dispatchEvent(new CustomEvent('vpms-theme-change', { detail: nextTheme }));
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            window.setVpmsTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+          });
+        });
+        syncButtons();
+      });
+    })();
+  </script>
+  <title>College TPO Dashboard | VPMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light; --theme-bg: #fff; --theme-surface: #fff; --theme-alt: #f5f5f7;
+      --theme-text: #1d1d1f; --theme-secondary: #3a3a3c; --theme-muted: #6e6e73;
+      --theme-line: #d2d2d7; --theme-blue: #0071e3; --theme-blue-hover: #0077ed;
+      --theme-blue-soft: #edf5ff; --theme-nav: rgba(255,255,255,.84);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --theme-bg: #000; --theme-surface: #161617; --theme-alt: #1c1c1e;
+      --theme-text: #f5f5f7; --theme-secondary: #d1d1d6; --theme-muted: #a1a1a6;
+      --theme-line: #424245; --theme-blue: #2997ff; --theme-blue-hover: #47a6ff;
+      --theme-blue-soft: #10243a; --theme-nav: rgba(22,22,23,.84);
+    }
+    html[data-theme] body {
+      background: var(--theme-bg); color: var(--theme-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    }
+    body > header {
+      position: sticky; top: 0; z-index: 20; border-color: var(--theme-line) !important;
+      background: var(--theme-nav) !important; -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+    html[data-theme] .bg-white,
+    html[data-theme] [class~="bg-white/80"],
+    html[data-theme] [class~="bg-white/90"] { background-color: var(--theme-surface) !important; }
+    html[data-theme] .bg-slate-50,
+    html[data-theme] .bg-slate-100 { background-color: var(--theme-alt) !important; }
+    html[data-theme] .text-slate-900,
+    html[data-theme] .text-slate-800 { color: var(--theme-text) !important; }
+    html[data-theme] .text-slate-700,
+    html[data-theme] .text-slate-600 { color: var(--theme-secondary) !important; }
+    html[data-theme] .text-slate-500,
+    html[data-theme] .text-slate-400 { color: var(--theme-muted) !important; }
+    html[data-theme] .border-slate-100,
+    html[data-theme] .border-slate-200,
+    html[data-theme] .border-slate-300 { border-color: var(--theme-line) !important; }
+    html[data-theme] .bg-indigo-50 { background-color: var(--theme-blue-soft) !important; }
+    html[data-theme] .text-indigo-600,
+    html[data-theme] .text-indigo-700 { color: var(--theme-blue) !important; }
+    html[data-theme] .bg-indigo-600 { background-color: var(--theme-blue) !important; }
+    html[data-theme] [class~="hover:bg-indigo-700"]:hover { background-color: var(--theme-blue-hover) !important; }
+    html[data-theme] input,
+    html[data-theme] select,
+    html[data-theme] textarea { color: var(--theme-text); }
+    html[data-theme] input::placeholder,
+    html[data-theme] textarea::placeholder { color: var(--theme-muted); }
+    html[data-theme] :focus-visible { outline: 2px solid var(--theme-blue); outline-offset: 3px; }
+    html[data-theme] .rounded-2xl { border-radius: 24px; }
+    html[data-theme] .rounded-xl { border-radius: 16px; }
+    html[data-theme] .rounded-lg { border-radius: 12px; }
+    .theme-toggle {
+      display: inline-flex; width: 36px; height: 36px; flex: 0 0 auto; align-items: center;
+      justify-content: center; padding: 0; border: 1px solid var(--theme-line); border-radius: 50%;
+      background: var(--theme-surface); color: var(--theme-text); cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+    .theme-toggle:hover { background: var(--theme-alt); transform: translateY(-1px); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    body > header > div {
+      max-width: 1160px !important;
+      height: 64px !important;
+    }
+    body > main {
+      max-width: 1160px !important;
+      padding-top: 36px !important;
+      padding-bottom: 64px !important;
+    }
+    body > main > .grid {
+      grid-template-columns: 196px minmax(0, 1fr);
+      gap: 28px !important;
+    }
+    body > main aside {
+      position: sticky;
+      top: 82px;
+      padding: 12px !important;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.045);
+    }
+    body > main aside nav a {
+      padding: 11px 12px;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+    body > main > .grid > div.min-w-0 > section:first-child {
+      padding: clamp(22px, 4vw, 34px);
+      border: 1px solid var(--theme-line);
+      border-radius: 24px;
+      background: var(--theme-alt);
+    }
+    body > main > .grid > div.min-w-0 > section:first-child h1 {
+      max-width: 700px;
+      font-size: clamp(1.8rem, 3.5vw, 2.45rem);
+      letter-spacing: -0.045em;
+    }
+    body > main [aria-label*="summary"] > article {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.045);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    body > main [aria-label*="summary"] > article::before {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--theme-blue);
+      content: "";
+    }
+    body > main [aria-label*="summary"] > article:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(20, 20, 30, 0.08);
+    }
+    body > main section[id] {
+      scroll-margin-top: 84px;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 28px rgba(20, 20, 30, 0.04);
+    }
+    body > main section[id] > div:first-child {
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+    body > main section[id] h2 {
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    body > main input,
+    body > main select,
+    body > main textarea {
+      border-color: var(--theme-line);
+      border-radius: 12px;
+      background-color: var(--theme-surface);
+    }
+    @media (max-width: 1023px) {
+      body > main > .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body > main aside {
+        position: static;
+      }
+      body > main aside nav {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+      body > main aside nav a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 520px) {
+      body > header > div {
+        gap: 8px;
+      }
+      body > header > div > a[aria-label="VPMS home"] > span:nth-child(2) span:nth-child(2) {
+        display: none;
+      }
+      body > header > div > div {
+        gap: 6px;
+      }
+      body > header #college-header-name {
+        display: none;
+      }
+      body > header #logout-button {
+        padding: 7px 9px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <a href="index.html" class="flex items-center gap-2.5" aria-label="VPMS home">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">V</span>
+        <span>
+          <span class="block font-bold tracking-tight">VPMS</span>
+          <span class="block text-[10px] text-slate-500">Virtual Placement Management System</span>
+        </span>
+      </a>
+      <div class="flex items-center gap-3">
+        <span id="college-header-name" class="max-w-[50vw] truncate rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">Loading college...</span>
+        <a href="#account-details" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-600" aria-label="View account details">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-violet-700" aria-hidden="true">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span class="hidden pr-2 sm:inline">Account</span>
+        </a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <button id="logout-button" type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="overview" class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <aside class="h-fit rounded-2xl border border-slate-200 bg-white p-3">
+        <p class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-400">College menu</p>
+        <nav class="space-y-1" aria-label="College dashboard">
+          <a href="#overview" aria-current="page" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Overview</a>
+          <a href="#students" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Students</a>
+          <a href="#drives" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Placement drives</a>
+          <a href="#companies" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Companies</a>
+          <a href="#account-details" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Account</a>
+          <a href="#reports" class="dashboard-nav-link block rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600">Reports</a>
+        </nav>
+      </aside>
+
+      <div class="min-w-0 space-y-6">
+        <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p class="text-sm font-semibold text-violet-700">College TPO workspace</p>
+            <h1 id="college-name" class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Placement office overview</h1>
+            <p id="college-caption" class="mt-2 text-sm text-slate-600">Coordinate students, campus drives, and company relationships.</p>
+          </div>
+        </section>
+
+        <div id="dashboard-message" class="hidden flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status" aria-live="polite">
+          <span class="font-bold" aria-hidden="true">!</span>
+          <p id="dashboard-message-text"></p>
+        </div>
+
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="College placement summary">
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="indigo">
+            <div class="metric-card__heading"><p>Registered students</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0m3-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 2 6"/></svg></span></div>
+            <p id="student-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700">—</p>
+            <p class="mt-2 text-xs text-slate-500">Student profiles in your college</p>
+          </article>
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="blue">
+            <div class="metric-card__heading"><p>Active placement drives</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-5 5h2m-11 0h18"/></svg></span></div>
+            <p id="active-drive-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700" aria-live="polite">—</p>
+            <p class="mt-2 text-xs text-slate-500">Open opportunities for students</p>
+          </article>
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="violet">
+            <div class="metric-card__heading"><p>Connected companies</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg></span></div>
+            <p id="company-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700">—</p>
+            <p class="mt-2 text-xs text-slate-500">Companies registered with your college</p>
+          </article>
+          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="green">
+            <div class="metric-card__heading"><p>Placement offers</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l4 4v12H4V4h4Zm7 0v5h5M8 13h8m-8 4h8"/></svg></span></div>
+            <p id="placement-offer-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700" aria-live="polite">—</p>
+            <p class="mt-2 text-xs text-slate-500">Offers recorded for this cycle</p>
+          </article>
+        </section>
+
+        <div class="grid gap-6 xl:grid-cols-2">
+          <section id="students" class="rounded-2xl border border-slate-200 bg-white">
+            <div class="border-b border-slate-100 px-5 py-4">
+              <h2 class="font-semibold">Student registrations</h2>
+              <p class="mt-1 text-xs text-slate-500">Recently registered student profiles</p>
+            </div>
+            <div id="students-list" class="divide-y divide-slate-100 px-5">
+              <p class="py-8 text-center text-sm text-slate-500">Loading student details...</p>
+            </div>
+          </section>
+
+          <section id="drives" class="rounded-2xl border border-slate-200 bg-white">
+            <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 class="font-semibold">Placement drive activity</h2>
+                <p class="mt-1 text-xs text-slate-500">Company drives and applicant progress at your college</p>
+              </div>
+              <label class="sr-only" for="drive-filter">Filter placement drives</label>
+              <select id="drive-filter" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+                <option value="all">All drives</option>
+                <option value="active">Accepting applications</option>
+                <option value="expired">Deadline passed</option>
+                <option value="closed">Closed</option>
+              </select>
+            </div>
+            <div id="placement-drives-list" class="divide-y divide-slate-100 px-5">
+              <p class="py-8 text-center text-sm text-slate-500">Loading placement drive activity...</p>
+            </div>
+          </section>
+        </div>
+
+        <div class="grid gap-6 xl:grid-cols-2">
+          <section id="companies" class="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 class="font-semibold">Company connections</h2>
+            <p class="mt-1 text-xs text-slate-500">Recruiters connected to your college</p>
+            <div id="companies-list" class="mt-5 divide-y divide-slate-100">
+              <p class="py-8 text-center text-sm text-slate-500">Loading company details...</p>
+            </div>
+          </section>
+          <section id="account-details" class="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 class="font-semibold">College TPO account details</h2>
+            <p class="mt-1 text-xs text-slate-500">College and placement-office contacts</p>
+            <dl class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div><dt class="text-xs text-slate-500">College name</dt><dd id="account-college-name" class="mt-1 text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">College ID</dt><dd id="account-college-code" class="mt-1 text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">TPO name</dt><dd id="account-tpo-name" class="mt-1 text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">Principal name</dt><dd id="account-principal-name" class="mt-1 text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">TPO email</dt><dd id="account-email" class="mt-1 break-words text-sm font-medium">—</dd></div>
+              <div><dt class="text-xs text-slate-500">Contact number</dt><dd id="account-phone" class="mt-1 text-sm font-medium">—</dd></div>
+              <div class="sm:col-span-2">
+                <dt class="text-xs text-slate-500">College website</dt>
+                <dd class="mt-1"><a id="account-website" class="break-words text-sm font-semibold text-indigo-600 hover:underline" target="_blank" rel="noopener noreferrer">—</a></dd>
+              </div>
+            </dl>
+          </section>
+          <section id="reports" class="rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 class="font-semibold">Placement reports</h2>
+            <p class="mt-1 text-xs text-slate-500">Student progress and placement outcomes</p>
+            <div id="placement-reports" class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-medium text-slate-500">Registered students</p>
+                <p id="report-student-count" class="mt-2 text-2xl font-bold text-indigo-700" aria-live="polite">—</p>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-medium text-slate-500">Active placement drives</p>
+                <p id="report-drive-count" class="mt-2 text-2xl font-bold text-indigo-700" aria-live="polite">—</p>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-medium text-slate-500">Total applications</p>
+                <p id="report-application-count" class="mt-2 text-2xl font-bold text-indigo-700" aria-live="polite">—</p>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4">
+                <p class="text-xs font-medium text-slate-500">Applied</p>
+                <p id="report-applied-count" class="mt-2 text-2xl font-bold">—</p>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4">
+                <p class="text-xs font-medium text-slate-500">Shortlisted</p>
+                <p id="report-shortlisted-count" class="mt-2 text-2xl font-bold">—</p>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4">
+                <p class="text-xs font-medium text-slate-500">Selected</p>
+                <p id="report-selected-count" class="mt-2 text-2xl font-bold">—</p>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4">
+                <p class="text-xs font-medium text-slate-500">Rejected</p>
+                <p id="report-rejected-count" class="mt-2 text-2xl font-bold">—</p>
+              </article>
+              <article class="rounded-xl border border-slate-200 bg-white p-4">
+                <p class="text-xs font-medium text-slate-500">Offer letters sent</p>
+                <p id="report-offer-count" class="mt-2 text-2xl font-bold">—</p>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const message = document.getElementById('dashboard-message');
+    const messageText = document.getElementById('dashboard-message-text');
+    const studentsList = document.getElementById('students-list');
+    const companiesList = document.getElementById('companies-list');
+    const placementDrivesList = document.getElementById('placement-drives-list');
+    const driveFilter = document.getElementById('drive-filter');
+    const logoutButton = document.getElementById('logout-button');
+    let placementDrives = [];
+
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      try {
+        const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        if (!response.ok) throw new Error('Could not log out. Please try again.');
+        window.location.replace('login.html');
+      } catch (error) {
+        logoutButton.disabled = false;
+        showDashboardMessage(
+          error instanceof TypeError ? 'Could not reach the server. Please try again.' : error.message
+        );
+      }
+    });
+
+    function showDashboardMessage(text) {
+      messageText.textContent = text;
+      message.classList.remove('hidden');
+    }
+
+    function showEmptyState(container, text) {
+      const empty = document.createElement('p');
+      empty.className = 'py-8 text-center text-sm text-slate-500';
+      empty.textContent = text;
+      container.replaceChildren(empty);
+    }
+
+    function formatDate(value) {
+      if (!value) return 'Date unavailable';
+      const dateParts = /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? value.split('-').map(Number)
+        : null;
+      const date = dateParts
+        ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2])
+        : new Date(value);
+      return Number.isNaN(date.getTime())
+        ? 'Date unavailable'
+        : date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function driveStatus(drive) {
+      if (drive.status === 'closed') return 'closed';
+      return drive.applicationDeadline < new Date().toISOString().slice(0, 10) ? 'expired' : 'active';
+    }
+
+    function renderPlacementDrives(drives) {
+      const filter = driveFilter.value;
+      const filteredDrives = filter === 'all'
+        ? drives
+        : drives.filter((drive) => driveStatus(drive) === filter);
+      placementDrivesList.replaceChildren();
+
+      if (!drives.length) {
+        showEmptyState(placementDrivesList, 'No placement drives have been published by companies registered with your college yet.');
+        return;
+      }
+      if (!filteredDrives.length) {
+        showEmptyState(placementDrivesList, 'No placement drives match this filter.');
+        return;
+      }
+
+      const statusLabels = {
+        active: 'Accepting applications',
+        expired: 'Deadline passed',
+        closed: 'Closed'
+      };
+      const statusStyles = {
+        active: 'bg-emerald-50 text-emerald-700',
+        expired: 'bg-amber-50 text-amber-700',
+        closed: 'bg-slate-100 text-slate-600'
+      };
+      const employmentLabels = {
+        full_time: 'Full-time',
+        internship: 'Internship',
+        contract: 'Contract'
+      };
+      const eligibilityLabels = {
+        all_years: 'All years',
+        final_year: 'Final year',
+        year_1: '1st year',
+        year_2: '2nd year',
+        year_3: '3rd year',
+        year_4: '4th year'
+      };
+
+      for (const drive of filteredDrives) {
+        const status = driveStatus(drive);
+        const row = document.createElement('article');
+        row.className = 'drive-activity-card py-4';
+
+        const heading = document.createElement('div');
+        heading.className = 'flex flex-wrap items-start justify-between gap-3';
+        const titleGroup = document.createElement('div');
+        const title = document.createElement('h3');
+        title.className = 'text-sm font-semibold text-slate-900';
+        title.textContent = drive.positionName;
+        const company = document.createElement('p');
+        company.className = 'mt-1 text-xs font-medium text-slate-600';
+        company.textContent = drive.companyName;
+        titleGroup.append(title, company);
+
+        const badge = document.createElement('span');
+        badge.className = `rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[status]}`;
+        badge.textContent = statusLabels[status];
+        heading.append(titleGroup, badge);
+
+        const details = document.createElement('p');
+        details.className = 'mt-3 text-xs text-slate-500';
+        details.textContent = [
+          drive.location,
+          employmentLabels[drive.employmentType],
+          eligibilityLabels[drive.eligibilityYear],
+          `${drive.numberOfPositions} position${drive.numberOfPositions === 1 ? '' : 's'}`
+        ].join(' · ');
+
+        const activity = document.createElement('div');
+        activity.className = 'mt-3 flex flex-wrap items-center justify-between gap-2';
+        const deadline = document.createElement('p');
+        deadline.className = 'text-xs text-slate-500';
+        deadline.textContent = `Application deadline: ${formatDate(drive.applicationDeadline)}`;
+        const applicants = document.createElement('p');
+        applicants.className = 'text-xs font-medium text-slate-700';
+        applicants.textContent =
+          `${drive.applicants.total} applicant${drive.applicants.total === 1 ? '' : 's'} · ${drive.applicants.shortlisted} shortlisted · ${drive.applicants.selected} selected`;
+        activity.append(deadline, applicants);
+
+        row.append(heading, details);
+        if (drive.compensation) {
+          const compensation = document.createElement('p');
+          compensation.className = 'mt-2 text-xs text-slate-600';
+          compensation.textContent = `Compensation: ${drive.compensation}`;
+          row.append(compensation);
+        }
+        row.append(activity);
+        placementDrivesList.append(row);
+      }
+    }
+
+    driveFilter.addEventListener('change', () => renderPlacementDrives(placementDrives));
+
+    function renderStudents(students) {
+      studentsList.replaceChildren();
+      if (!students.length) {
+        showEmptyState(studentsList, 'No students have registered with this college yet.');
+        return;
+      }
+
+      for (const student of students) {
+        const row = document.createElement('article');
+        row.className = 'flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between';
+        const identity = document.createElement('div');
+        const name = document.createElement('p');
+        name.className = 'text-sm font-semibold text-slate-800';
+        name.textContent = student.name;
+        const usn = document.createElement('p');
+        usn.className = 'mt-1 text-xs font-mono text-slate-500';
+        usn.textContent = student.usn;
+        identity.append(name, usn);
+
+        const academic = document.createElement('div');
+        academic.className = 'text-xs text-slate-500 sm:text-right';
+        const cgpa = document.createElement('p');
+        cgpa.textContent = `Last semester CGPA: ${Number(student.last_semester_cgpa).toFixed(2)}`;
+        const joined = document.createElement('p');
+        joined.className = 'mt-1';
+        joined.textContent = `Registered ${formatDate(student.created_at)}`;
+        academic.append(cgpa, joined);
+        row.append(identity, academic);
+        studentsList.append(row);
+      }
+    }
+
+    function renderCompanies(companies) {
+      companiesList.replaceChildren();
+      if (!companies.length) {
+        showEmptyState(companiesList, 'No companies have registered with this college yet.');
+        return;
+      }
+
+      for (const company of companies) {
+        const row = document.createElement('article');
+        row.className = 'py-4 first:pt-0 last:pb-0';
+        const name = document.createElement('p');
+        name.className = 'text-sm font-semibold text-slate-800';
+        name.textContent = company.name;
+        const hr = document.createElement('p');
+        hr.className = 'mt-1 text-xs text-slate-600';
+        hr.textContent = `HR contact: ${company.hr_name}`;
+        const contact = document.createElement('p');
+        contact.className = 'mt-1 text-xs text-slate-500';
+        contact.textContent = `Contact: ${company.contact_number}`;
+        const registered = document.createElement('p');
+        registered.className = 'mt-1 text-xs text-slate-500';
+        registered.textContent = `Registered ${formatDate(company.created_at)}`;
+        const link = document.createElement('a');
+        link.className = 'mt-2 inline-block text-xs font-semibold text-indigo-600 hover:underline';
+        link.href = company.website;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Visit website';
+        row.append(name, hr, contact, registered, link);
+        companiesList.append(row);
+      }
+    }
+
+    async function loadDashboard() {
+      try {
+        const response = await fetch('/api/tpos/dashboard', { credentials: 'same-origin' });
+        const result = await response.json();
+        if (response.status === 401) {
+          window.location.replace('login.html');
+          return;
+        }
+        if (!response.ok) throw new Error(result.error || 'Could not load the college dashboard.');
+
+        document.getElementById('college-name').textContent = result.college.name;
+        document.getElementById('college-header-name').textContent = result.college.name;
+        document.getElementById('college-caption').textContent =
+          `College ID: ${result.college.collegeCode} · ${result.college.website}`;
+        document.getElementById('account-college-name').textContent = result.college.name;
+        document.getElementById('account-college-code').textContent = result.college.collegeCode;
+        document.getElementById('account-tpo-name').textContent = result.college.tpoName;
+        document.getElementById('account-principal-name').textContent = result.college.principalName;
+        document.getElementById('account-email').textContent = result.college.email;
+        document.getElementById('account-phone').textContent = result.college.contactNumber;
+        const website = document.getElementById('account-website');
+        website.href = result.college.website;
+        website.textContent = result.college.website;
+        document.getElementById('student-count').textContent = result.counts.students;
+        document.getElementById('company-count').textContent = result.counts.companies;
+        if (!Array.isArray(result.drives)) {
+          throw new Error('Placement drive activity is unavailable from the server. Restart the backend and refresh this page.');
+        }
+        placementDrives = result.drives;
+        renderPlacementDrives(placementDrives);
+        const reportMetrics = ['applications', 'applied', 'shortlisted', 'selected', 'rejected', 'offersSent'];
+        const hasReportMetrics = result.reports
+          && Number.isInteger(result.counts.activeDrives)
+          && Number.isInteger(result.counts.placementOffers)
+          && reportMetrics.every((metric) => Number.isInteger(result.reports[metric]));
+        if (hasReportMetrics) {
+          document.getElementById('active-drive-count').textContent = String(result.counts.activeDrives);
+          document.getElementById('placement-offer-count').textContent = String(result.counts.placementOffers);
+          document.getElementById('report-student-count').textContent = String(result.counts.students);
+          document.getElementById('report-drive-count').textContent = String(result.counts.activeDrives);
+          document.getElementById('report-application-count').textContent = String(result.reports.applications);
+          document.getElementById('report-applied-count').textContent = String(result.reports.applied);
+          document.getElementById('report-shortlisted-count').textContent = String(result.reports.shortlisted);
+          document.getElementById('report-selected-count').textContent = String(result.reports.selected);
+          document.getElementById('report-rejected-count').textContent = String(result.reports.rejected);
+          document.getElementById('report-offer-count').textContent = String(result.reports.offersSent);
+        } else {
+          showDashboardMessage('Placement reports are unavailable from the server. Restart the backend and refresh this page.');
+        }
+        renderStudents(result.students);
+        renderCompanies(result.companies);
+      } catch (error) {
+        showDashboardMessage(
+          error instanceof TypeError
+            ? 'Could not reach the server. Refresh the page to try again.'
+            : error.message
+        );
+        showEmptyState(studentsList, 'Student details could not be loaded.');
+        showEmptyState(companiesList, 'Company details could not be loaded.');
+        showEmptyState(placementDrivesList, 'Placement drive activity could not be loaded.');
+      }
+    }
+
+    loadDashboard();
+  </script>
+  <script src="dashboard-navigation.js"></script>
+  <footer class="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
+    <p>Designed and developed by Sallauddin, Farhan, Kaif, and Hannan Khan.</p>
+  </footer>
+</body>
+</html>

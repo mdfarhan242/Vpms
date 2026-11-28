@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('vpms-theme');
+      } catch (error) {
+        savedTheme = null;
+      }
+
+      var initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      root.setAttribute('data-theme', initialTheme);
+      root.classList.toggle('dark', initialTheme === 'dark');
+      window.vpmsThemeHasSavedPreference = savedTheme === 'dark' || savedTheme === 'light';
+
+      function syncButtons() {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          var isDark = root.getAttribute('data-theme') === 'dark';
+          button.setAttribute('aria-pressed', String(isDark));
+          button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+      }
+
+      window.setVpmsTheme = function (theme) {
+        var nextTheme = theme === 'dark' ? 'dark' : 'light';
+        var previousTheme = root.getAttribute('data-theme');
+        root.setAttribute('data-theme', nextTheme);
+        root.classList.toggle('dark', nextTheme === 'dark');
+        window.vpmsThemeHasSavedPreference = true;
+        try {
+          localStorage.setItem('vpms-theme', nextTheme);
+        } catch (error) {
+          window.vpmsThemeHasSavedPreference = false;
+        }
+        syncButtons();
+        if (previousTheme !== nextTheme) {
+          window.dispatchEvent(new CustomEvent('vpms-theme-change', { detail: nextTheme }));
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            window.setVpmsTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+          });
+        });
+        syncButtons();
+      });
+    })();
+  </script>
+  <title>Log In | VPMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light; --theme-bg: #fff; --theme-surface: #fff; --theme-alt: #f5f5f7;
+      --theme-text: #1d1d1f; --theme-secondary: #3a3a3c; --theme-muted: #6e6e73;
+      --theme-line: #d2d2d7; --theme-blue: #0071e3; --theme-blue-hover: #0077ed;
+      --theme-blue-soft: #edf5ff; --theme-nav: rgba(255,255,255,.84);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --theme-bg: #000; --theme-surface: #161617; --theme-alt: #1c1c1e;
+      --theme-text: #f5f5f7; --theme-secondary: #d1d1d6; --theme-muted: #a1a1a6;
+      --theme-line: #424245; --theme-blue: #2997ff; --theme-blue-hover: #47a6ff;
+      --theme-blue-soft: #10243a; --theme-nav: rgba(22,22,23,.84);
+    }
+    html[data-theme] body {
+      background: var(--theme-bg); color: var(--theme-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    }
+    body > header {
+      position: sticky; top: 0; z-index: 20; border-color: var(--theme-line) !important;
+      background: var(--theme-nav) !important; -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+    }
+    html[data-theme] .bg-white,
+    html[data-theme] [class~="bg-white/80"],
+    html[data-theme] [class~="bg-white/90"] { background-color: var(--theme-surface) !important; }
+    html[data-theme] .bg-slate-50,
+    html[data-theme] .bg-slate-100 { background-color: var(--theme-alt) !important; }
+    html[data-theme] .text-slate-900,
+    html[data-theme] .text-slate-800 { color: var(--theme-text) !important; }
+    html[data-theme] .text-slate-700,
+    html[data-theme] .text-slate-600 { color: var(--theme-secondary) !important; }
+    html[data-theme] .text-slate-500,
+    html[data-theme] .text-slate-400 { color: var(--theme-muted) !important; }
+    html[data-theme] .border-slate-100,
+    html[data-theme] .border-slate-200,
+    html[data-theme] .border-slate-300 { border-color: var(--theme-line) !important; }
+    html[data-theme] .bg-indigo-50 { background-color: var(--theme-blue-soft) !important; }
+    html[data-theme] .text-indigo-600,
+    html[data-theme] .text-indigo-700 { color: var(--theme-blue) !important; }
+    html[data-theme] .bg-indigo-600 { background-color: var(--theme-blue) !important; }
+    html[data-theme] [class~="hover:bg-indigo-700"]:hover { background-color: var(--theme-blue-hover) !important; }
+    html[data-theme] input,
+    html[data-theme] select,
+    html[data-theme] textarea { color: var(--theme-text); }
+    html[data-theme] input::placeholder,
+    html[data-theme] textarea::placeholder { color: var(--theme-muted); }
+    html[data-theme] :focus-visible { outline: 2px solid var(--theme-blue); outline-offset: 3px; }
+    html[data-theme] .rounded-2xl { border-radius: 24px; }
+    html[data-theme] .rounded-xl { border-radius: 16px; }
+    html[data-theme] .rounded-lg { border-radius: 12px; }
+    .theme-toggle {
+      display: inline-flex; width: 36px; height: 36px; flex: 0 0 auto; align-items: center;
+      justify-content: center; padding: 0; border: 1px solid var(--theme-line); border-radius: 50%;
+      background: var(--theme-surface); color: var(--theme-text); cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+    .theme-toggle:hover { background: var(--theme-alt); transform: translateY(-1px); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <style>
+    body > header > div {
+      max-width: 980px !important;
+      height: 56px !important;
+    }
+
+    main {
+      max-width: 560px !important;
+      padding-top: clamp(44px, 8vh, 84px) !important;
+      padding-bottom: 56px !important;
+    }
+
+    main > div:first-child {
+      margin-bottom: 30px !important;
+      text-align: left;
+    }
+
+    main > div:first-child > div:first-child {
+      border-radius: 14px !important;
+    }
+
+    main > form {
+      padding: clamp(22px, 5vw, 36px) !important;
+      border-color: var(--theme-line) !important;
+      border-radius: 26px !important;
+      background: var(--theme-surface) !important;
+      box-shadow: 0 18px 48px rgba(20, 20, 30, 0.08) !important;
+    }
+
+    main > form input {
+      min-height: 48px;
+      border-radius: 12px !important;
+      border-color: var(--theme-line) !important;
+      background: var(--theme-surface) !important;
+    }
+
+    main > form button[type="submit"] {
+      min-height: 50px;
+      border-radius: 999px !important;
+      background: var(--theme-blue) !important;
+      transition: transform 160ms ease, background-color 160ms ease;
+    }
+
+    main > form button[type="submit"]:hover {
+      transform: translateY(-1px);
+      background: var(--theme-blue-hover) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <a href="index.html" class="flex items-center gap-2.5" aria-label="VPMS home">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">V</span>
+        <span>
+          <span class="block font-bold tracking-tight">VPMS</span>
+          <span class="block text-[10px] text-slate-500">Virtual Placement Management System</span>
+        </span>
+      </a>
+      <div class="flex items-center gap-3">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+        <a href="index.html#signup" class="text-sm font-semibold text-indigo-600 hover:text-indigo-700">Create an account</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-16">
+    <div class="auth-enter mb-8 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-xl font-bold text-indigo-700" aria-hidden="true">V</div>
+      <h1 class="mt-4 text-2xl font-bold tracking-tight">Welcome back</h1>
+      <p class="mt-2 text-sm text-slate-600">Log in to your placement workspace.</p>
+    </div>
+
+    <form id="login-form" method="post" action="/api/auth/login" class="auth-form space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <div>
+        <label for="email" class="mb-1.5 block text-sm font-medium">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="254"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          placeholder="you@example.com">
+      </div>
+      <div>
+        <label for="password" class="mb-1.5 block text-sm font-medium">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required
+          class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+          placeholder="Enter your password">
+      </div>
+
+      <p id="form-message" class="auth-form-message hidden rounded-lg border px-3 py-2.5 text-sm" role="status" aria-live="polite"></p>
+      <button type="submit"
+        class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+        <span id="submit-spinner" class="auth-spinner is-hidden" aria-hidden="true"></span>
+        <span id="submit-label">Log in</span>
+      </button>
+    </form>
+
+    <div class="mt-6 text-center text-sm text-slate-600">
+      <p>New to VPMS?</p>
+      <div class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2 font-semibold text-indigo-600">
+        <a href="student-signup.html" class="hover:underline">Student signup</a>
+        <a href="company-signup.html" class="hover:underline">Company signup</a>
+        <a href="tpo-signup.html" class="hover:underline">College TPO signup</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('login-form');
+    const formMessage = document.getElementById('form-message');
+    const submitButton = loginForm.querySelector('button[type="submit"]');
+    const submitSpinner = document.getElementById('submit-spinner');
+    const submitLabel = document.getElementById('submit-label');
+    const idleSubmitLabel = submitLabel.textContent;
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!loginForm.reportValidity()) return;
+
+      submitButton.disabled = true;
+      submitButton.setAttribute('aria-busy', 'true');
+      submitSpinner.classList.remove('is-hidden');
+      submitLabel.textContent = 'Signing in...';
+
+      try {
+        const response = await fetch(loginForm.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(loginForm).entries()))
+        });
+
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error('The server returned an invalid response.');
+        }
+
+        if (!response.ok) throw new Error(result.error || 'Login could not be completed.');
+        window.location.assign(result.redirectTo);
+      } catch (error) {
+        formMessage.textContent = error instanceof TypeError
+          ? 'Unable to reach the server. Please try again.'
+          : error.message;
+        formMessage.className = 'auth-form-message rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800';
+      } finally {
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+        submitSpinner.classList.add('is-hidden');
+        submitLabel.textContent = idleSubmitLabel;
+      }
+    });
+  </script>
+  <footer class="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
+    <p>Designed and developed by Sallauddin, Farhan, Kaif, and Hannan Khan.</p>
+  </footer>
+</body>
+</html>

@@ -23,7 +23,7 @@ router.get('/me', asyncHandler(async (req, res) => {
       .maybeSingle(),
     adminSupabase
       .from('company_profiles')
-      .select('id, college_id, name, hr_name, website, contact_number')
+      .select('id, name, hr_name, website, contact_number')
       .eq('auth_user_id', user.id)
       .maybeSingle(),
     adminSupabase
@@ -43,30 +43,29 @@ router.get('/me', asyncHandler(async (req, res) => {
     tpo: Boolean(tpoResult.data)
   });
 
-  const collegeId = role === 'tpo'
-    ? tpoResult.data.id
-    : role === 'student'
-      ? studentResult.data.college_id
-      : companyResult.data.college_id;
-
-  const collegeResult = role === 'tpo'
-    ? { data: tpoResult.data, error: null }
-    : await adminSupabase
+  let collegeResult = { data: null, error: null };
+  if (role === 'tpo') {
+    collegeResult = { data: tpoResult.data, error: null };
+  } else if (role === 'student') {
+    collegeResult = await adminSupabase
       .from('colleges')
       .select('id, name, college_code')
-      .eq('id', collegeId)
+      .eq('id', studentResult.data.college_id)
       .maybeSingle();
+  }
 
   if (collegeResult.error) throw collegeResult.error;
-  if (!collegeResult.data) {
+  if (role !== 'company' && !collegeResult.data) {
     throw new HttpError(403, 'Your account is not linked to a registered college.');
   }
 
-  const college = {
-    id: collegeResult.data.id,
-    name: collegeResult.data.name,
-    collegeCode: collegeResult.data.college_code
-  };
+  const college = collegeResult.data
+    ? {
+        id: collegeResult.data.id,
+        name: collegeResult.data.name,
+        collegeCode: collegeResult.data.college_code
+      }
+    : null;
   const account = role === 'student'
     ? {
         name: studentResult.data.name,

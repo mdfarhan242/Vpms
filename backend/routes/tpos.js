@@ -24,7 +24,7 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
   if (collegeError) throw collegeError;
   if (!college) throw new HttpError(403, 'This account is not registered as a college TPO.');
 
-  const [studentCount, studentList, companyCount, companyList, companyIdsResult] = await Promise.all([
+  const [studentCount, studentList, opportunitiesResult] = await Promise.all([
     adminSupabase
       .from('student_profiles')
       .select('id', { count: 'exact', head: true })
@@ -36,34 +36,25 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
       .order('created_at', { ascending: false })
       .limit(10),
     adminSupabase
-      .from('company_profiles')
-      .select('id', { count: 'exact', head: true })
-      .eq('college_id', college.id),
-    adminSupabase
-      .from('company_profiles')
-      .select('id, name, hr_name, website, contact_number, created_at')
+      .from('applications')
+      .select('id, company_id, position_name, eligibility_year, number_of_positions, employment_type, location, compensation, application_deadline, status')
       .eq('college_id', college.id)
-      .order('created_at', { ascending: false })
-      .limit(10),
-    adminSupabase
-      .from('company_profiles')
-      .select('id, name')
-      .eq('college_id', college.id)
+      .order('application_deadline', { ascending: true })
   ]);
 
-  for (const result of [studentCount, studentList, companyCount, companyList, companyIdsResult]) {
+  for (const result of [studentCount, studentList, opportunitiesResult]) {
     if (result.error) throw result.error;
   }
 
-  const companyIds = companyIdsResult.data.map((company) => company.id);
-  const opportunitiesResult = companyIds.length
+  const companyIds = [...new Set(opportunitiesResult.data.map((opportunity) => opportunity.company_id))];
+  const companiesResult = companyIds.length
     ? await adminSupabase
-      .from('applications')
-      .select('id, company_id, position_name, eligibility_year, number_of_positions, employment_type, location, compensation, application_deadline, status')
-      .in('company_id', companyIds)
-      .order('application_deadline', { ascending: true })
+      .from('company_profiles')
+      .select('id, name, hr_name, website, contact_number, created_at')
+      .in('id', companyIds)
+      .order('created_at', { ascending: false })
     : { data: [], error: null };
-  if (opportunitiesResult.error) throw opportunitiesResult.error;
+  if (companiesResult.error) throw companiesResult.error;
 
   const opportunityIds = opportunitiesResult.data.map((opportunity) => opportunity.id);
   const placementApplicationsResult = opportunityIds.length
@@ -75,7 +66,7 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
   if (placementApplicationsResult.error) throw placementApplicationsResult.error;
 
   const placementApplications = placementApplicationsResult.data;
-  const companyNames = new Map(companyIdsResult.data.map((company) => [company.id, company.name]));
+  const companyNames = new Map(companiesResult.data.map((company) => [company.id, company.name]));
   const applicationCounts = new Map(opportunityIds.map((opportunityId) => [
     opportunityId,
     { total: 0, applied: 0, shortlisted: 0, selected: 0, rejected: 0 }
@@ -129,14 +120,14 @@ router.get('/dashboard', asyncHandler(async (req, res) => {
     },
     counts: {
       students: studentCount.count || 0,
-      companies: companyCount.count || 0,
+      companies: companiesResult.data.length,
       activeDrives,
       placementOffers: reports.offersSent
     },
     reports,
     drives,
     students: studentList.data,
-    companies: companyList.data
+    companies: companiesResult.data.slice(0, 10)
   });
 }));
 

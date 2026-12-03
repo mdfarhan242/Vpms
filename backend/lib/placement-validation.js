@@ -44,6 +44,7 @@ function deadlineDate(value) {
 
 export function placementOpportunityInput(body) {
   return {
+    college_id: positiveInteger(body?.collegeId, 'College'),
     position_name: requiredText(body?.positionName, 'Position name', 120),
     eligibility_year: enumValue(body?.eligibilityYear, 'Eligibility year', ELIGIBILITY_YEARS),
     number_of_positions: positiveInteger(body?.numberOfPositions, 'Number of positions'),

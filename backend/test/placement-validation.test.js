@@ -10,6 +10,7 @@ import { HttpError } from '../lib/http-error.js';
 
 function validOpportunity() {
   return {
+    collegeId: '7',
     positionName: 'Software Engineer',
     eligibilityYear: 'final_year',
     numberOfPositions: '5',
@@ -25,6 +26,7 @@ function validOpportunity() {
 test('validates and maps placement form fields for storage', () => {
   const input = validOpportunity();
   assert.deepEqual(placementOpportunityInput(input), {
+    college_id: 7,
     position_name: 'Software Engineer',
     eligibility_year: 'final_year',
     number_of_positions: 5,
@@ -38,6 +40,14 @@ test('validates and maps placement form fields for storage', () => {
 });
 
 test('rejects invalid eligibility, position counts, and past deadlines', () => {
+  assert.throws(() => placementOpportunityInput({
+    ...validOpportunity(),
+    collegeId: undefined
+  }), HttpError);
+  assert.throws(() => placementOpportunityInput({
+    ...validOpportunity(),
+    collegeId: '0'
+  }), HttpError);
   assert.throws(() => placementOpportunityInput({
     ...validOpportunity(),
     eligibilityYear: 'anyone'

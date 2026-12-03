@@ -1,5 +1,5 @@
 -- Fresh database setup only: run this in the Supabase SQL Editor.
--- For a database created from the previous schema, run migrations/20261127_company_single_college.sql instead.
+-- For an existing database, apply the migrations in backend/migrations in order.
 -- CREATE TABLE IF NOT EXISTS does not add columns to tables that already exist.
 -- Email addresses and passwords are managed by Supabase Auth (auth.users).
 -- The Express backend should create the Auth user first, then insert the matching profile.
@@ -47,7 +47,6 @@ create unique index if not exists student_profiles_college_usn_unique
 create table if not exists public.company_profiles (
   id bigserial primary key,
   auth_user_id uuid not null unique references auth.users (id) on delete cascade,
-  college_id bigint not null references public.colleges (id) on delete restrict,
   name text not null,
   hr_name text not null,
   website text not null,
@@ -55,13 +54,11 @@ create table if not exists public.company_profiles (
   created_at timestamptz not null default now()
 );
 
-create index if not exists company_profiles_college_id_idx
-  on public.company_profiles (college_id);
-
 -- Company-created placement opportunities are stored in the applications table.
 create table if not exists public.applications (
   id bigserial primary key,
   company_id bigint not null references public.company_profiles (id) on delete cascade,
+  college_id bigint not null references public.colleges (id) on delete restrict,
   position_name text not null,
   eligibility_year text not null
     check (eligibility_year in ('all_years', 'final_year', 'year_1', 'year_2', 'year_3', 'year_4')),
@@ -79,6 +76,8 @@ create table if not exists public.applications (
 
 create index if not exists applications_company_id_created_at_idx
   on public.applications (company_id, created_at desc);
+create index if not exists applications_college_id_idx
+  on public.applications (college_id);
 create index if not exists applications_status_idx
   on public.applications (status);
 

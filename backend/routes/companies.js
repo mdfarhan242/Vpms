@@ -234,7 +234,7 @@ router.get('/candidate-activity', asyncHandler(async (req, res) => {
     .from('placement_applications')
     .select('id, opportunity_id, student_id, status, offer_letter_status, offer_letter_sent_at, created_at, updated_at')
     .in('opportunity_id', opportunityIds)
-    .in('status', ['selected', 'rejected'])
+    .in('status', ['shortlisted', 'selected', 'rejected'])
     .order('updated_at', { ascending: false });
 
   if (applicationsError) throw applicationsError;
@@ -253,7 +253,7 @@ router.get('/opportunities', asyncHandler(async (req, res) => {
   const company = await companyProfileForUser(user.id);
   const { data, error } = await adminSupabase
     .from('applications')
-    .select('id, position_name, eligibility_year, number_of_positions, description, required_skills, location, employment_type, compensation, application_deadline, status, created_at')
+    .select('id, college_id, position_name, eligibility_year, number_of_positions, description, required_skills, location, employment_type, compensation, application_deadline, status, created_at')
     .eq('company_id', company.id)
     .order('created_at', { ascending: false });
 
@@ -298,10 +298,19 @@ router.post('/opportunities', asyncHandler(async (req, res) => {
   const user = await getAuthenticatedUser(req, res);
   const company = await companyProfileForUser(user.id);
   const opportunity = placementOpportunityInput(req.body);
-  const { data, error } = await adminSupabase
+  const { data: college, error: collegeError } = await adminSupabase
+    .from('colleges')
+    .select('id')
+    .eq('id', opportunity.college_id)
+    .maybeSingle();
+
+  if (collegeError) throw collegeError;
+  if (!college) throw new HttpError(400, 'Choose a registered college.');
+
+  const { error } = await adminSupabase
     .from('applications')
     .insert({ ...opportunity, company_id: company.id })
-    .select('id, position_name, eligibility_year, number_of_positions, description, required_skills, location, employment_type, compensation, application_deadline, status, created_at')
+    .select('id, college_id, position_name, eligibility_year, number_of_positions, description, required_skills, location, employment_type, compensation, application_deadline, status, created_at')
     .single();
 
   if (error) throw error;
@@ -380,16 +389,6 @@ router.post('/signup', asyncHandler(async (req, res) => {
   const password = passwordPair(req.body?.password, req.body?.confirmPassword);
   const website = websiteUrl(req.body?.website, 'Company website');
   const phone = contactNumber(req.body?.phone);
-  const collegeId = positiveInteger(req.body?.collegeId, 'College');
-
-  const { data: college, error: collegeError } = await adminSupabase
-    .from('colleges')
-    .select('id')
-    .eq('id', collegeId)
-    .maybeSingle();
-
-  if (collegeError) throw collegeError;
-  if (!college) throw new HttpError(400, 'Choose a registered college.');
 
   const result = await createAuthUserAndProfile({
     email,
@@ -399,7 +398,6 @@ router.post('/signup', asyncHandler(async (req, res) => {
         .from('company_profiles')
         .insert({
           auth_user_id: userId,
-          college_id: collegeId,
           name,
           hr_name: hrName,
           website,

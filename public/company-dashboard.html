@@ -232,7 +232,7 @@
       body > header > div > div {
         gap: 6px;
       }
-      body > header #college-header-name {
+      body > header #company-header-name {
         display: none;
       }
       body > header #logout-button {
@@ -253,7 +253,7 @@
         </span>
       </a>
       <div class="flex items-center gap-3">
-        <span id="college-header-name" class="max-w-[50vw] truncate rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">Loading college...</span>
+        <span id="company-header-name" class="max-w-[50vw] truncate rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">Loading company...</span>
         <a href="#account-details" class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 text-xs font-semibold text-slate-600 hover:border-indigo-300 hover:text-indigo-600" aria-label="View account details">
           <span class="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-amber-700" aria-hidden="true">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -296,12 +296,7 @@
           <p id="dashboard-status-text"></p>
         </div>
 
-        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Company summary">
-          <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="amber">
-            <div class="metric-card__heading"><p>Selected college</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg></span></div>
-            <p id="selected-college-name" class="metric-card__value mt-3 truncate text-lg font-bold text-indigo-700" aria-live="polite">—</p>
-            <p class="mt-2 text-xs text-slate-500">Your registered recruitment campus</p>
-          </article>
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-2" aria-label="Company summary">
           <article class="metric-card rounded-2xl border border-slate-200 bg-white p-5" data-tone="green">
             <div class="metric-card__heading"><p>Active drives</p><span class="metric-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-5 5h2m-11 0h18"/></svg></span></div>
             <p id="active-opportunity-count" class="metric-card__value mt-3 text-3xl font-bold text-indigo-700">0</p>
@@ -318,7 +313,7 @@
           <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 class="font-semibold">Placement opportunities</h2>
-              <p class="mt-1 text-xs text-slate-500">Manage the roles you share with your selected college</p>
+              <p class="mt-1 text-xs text-slate-500">Manage roles and choose the college for each placement</p>
             </div>
             <button id="create-placement-secondary" type="button" class="rounded-lg border border-indigo-200 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">Create placement</button>
           </div>
@@ -329,6 +324,12 @@
                 <p class="mt-1 text-xs text-slate-500">Required fields are marked in the form.</p>
               </div>
               <div class="grid gap-4 sm:grid-cols-2">
+                <label class="block text-sm font-medium text-slate-700 sm:col-span-2">
+                  Recruiting college <span class="text-rose-600">*</span>
+                  <select id="placement-college-select" name="collegeId" required disabled class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                    <option value="">Loading colleges...</option>
+                  </select>
+                </label>
                 <label class="block text-sm font-medium text-slate-700">
                   Position name <span class="text-rose-600">*</span>
                   <input name="positionName" type="text" maxlength="120" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="e.g. Software Engineer">
@@ -400,7 +401,6 @@
               <div><dt class="text-xs text-slate-500">HR contact</dt><dd id="account-hr-name" class="mt-1 text-sm font-medium">—</dd></div>
               <div><dt class="text-xs text-slate-500">Email</dt><dd id="account-email" class="mt-1 break-words text-sm font-medium">—</dd></div>
               <div><dt class="text-xs text-slate-500">Contact number</dt><dd id="account-phone" class="mt-1 text-sm font-medium">—</dd></div>
-              <div><dt class="text-xs text-slate-500">College</dt><dd id="account-college" class="mt-1 text-sm font-medium">—</dd></div>
               <div>
                 <dt class="text-xs text-slate-500">Website</dt>
                 <dd class="mt-1"><a id="account-website" class="break-words text-sm font-semibold text-indigo-600 hover:underline" target="_blank" rel="noopener noreferrer">—</a></dd>
@@ -409,7 +409,7 @@
           </section>
           <section id="candidates" class="rounded-2xl border border-slate-200 bg-white p-5">
             <h2 class="font-semibold">Candidate activity</h2>
-            <p class="mt-1 text-xs text-slate-500">Selected and rejected students across your placements</p>
+            <p class="mt-1 text-xs text-slate-500">Shortlisted, selected, and rejected students across your placements</p>
             <div id="candidate-activity-list" class="mt-4 divide-y divide-slate-100">
               <p class="py-8 text-center text-sm text-slate-500">Loading candidate activity...</p>
             </div>
@@ -424,9 +424,11 @@
     const placementFormContainer = document.getElementById('placement-form-container');
     const placementForm = document.getElementById('placement-form');
     const placementFormMessage = document.getElementById('placement-form-message');
+    const placementCollegeSelect = document.getElementById('placement-college-select');
     const placementsList = document.getElementById('placements-list');
     const candidateActivityList = document.getElementById('candidate-activity-list');
     const logoutButton = document.getElementById('logout-button');
+    const placementCollegeNames = new Map();
 
     logoutButton.addEventListener('click', async () => {
       logoutButton.disabled = true;
@@ -482,6 +484,32 @@
       selected: 'Selecting...',
       rejected: 'Rejecting...'
     };
+
+    async function loadPlacementColleges() {
+      try {
+        const result = await apiRequest('/api/colleges');
+        if (!result) return;
+
+        placementCollegeSelect.replaceChildren(new Option('Select a college', '', true, true));
+        placementCollegeSelect.options[0].disabled = true;
+        for (const college of result.colleges) {
+          placementCollegeNames.set(String(college.id), college.name);
+          placementCollegeSelect.add(new Option(`${college.name} (${college.collegeCode})`, String(college.id)));
+        }
+
+        if (!result.colleges.length) {
+          placementCollegeSelect.replaceChildren(new Option('No colleges are registered yet', '', true, true));
+          placementCollegeSelect.disabled = true;
+          return;
+        }
+
+        placementCollegeSelect.disabled = false;
+      } catch (error) {
+        placementCollegeSelect.replaceChildren(new Option('College list unavailable', '', true, true));
+        placementCollegeSelect.disabled = true;
+        showDashboardStatus(error.message);
+      }
+    }
 
     function setActionLoading(button, label) {
       const spinner = document.createElement('span');
@@ -607,7 +635,7 @@
       if (!candidates.length) {
         const empty = document.createElement('p');
         empty.className = 'py-8 text-center text-sm text-slate-500';
-        empty.textContent = 'No students have been selected or rejected yet.';
+        empty.textContent = 'No students have been shortlisted, selected, or rejected yet.';
         candidateActivityList.append(empty);
         return;
       }
@@ -632,7 +660,9 @@
         const status = document.createElement('span');
         status.className = candidate.status === 'selected'
           ? 'rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700'
-          : 'rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700';
+          : candidate.status === 'shortlisted'
+            ? 'rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700'
+            : 'rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700';
         status.textContent = applicantStatusLabels[candidate.status];
         outcome.append(status);
         if (candidate.status === 'selected') {
@@ -721,7 +751,7 @@
         const details = document.createElement('p');
         details.className = 'mt-2 text-sm text-slate-600';
         details.textContent =
-          `${eligibilityLabels[opportunity.eligibility_year]} · ${opportunity.number_of_positions} position(s) · ${opportunity.location} · ${employmentLabels[opportunity.employment_type]}`;
+          `${placementCollegeNames.get(String(opportunity.college_id)) || 'College unavailable'} · ${eligibilityLabels[opportunity.eligibility_year]} · ${opportunity.number_of_positions} position(s) · ${opportunity.location} · ${employmentLabels[opportunity.employment_type]}`;
 
         const deadline = document.createElement('p');
         deadline.className = 'mt-1 text-xs text-slate-500';
@@ -885,22 +915,18 @@
           window.location.replace(result.redirectTo);
           return;
         }
-        document.getElementById('college-header-name').textContent = result.college.name;
-        const selectedCollege = document.getElementById('selected-college-name');
-        selectedCollege.textContent = result.college.name;
-        selectedCollege.title = result.college.name;
+        document.getElementById('company-header-name').textContent = result.account.name;
         document.getElementById('account-company-name').textContent = result.account.name;
         document.getElementById('account-hr-name').textContent = result.account.hrName;
         document.getElementById('account-email').textContent = result.account.email;
         document.getElementById('account-phone').textContent = result.account.contactNumber;
-        document.getElementById('account-college').textContent =
-          `${result.college.name} (${result.college.collegeCode})`;
         const website = document.getElementById('account-website');
         website.href = result.account.website;
         website.textContent = result.account.website;
+        await loadPlacementColleges();
         await Promise.all([loadOpportunities(), loadCandidateActivity()]);
       } catch (error) {
-        document.getElementById('college-header-name').textContent = 'College unavailable';
+        document.getElementById('company-header-name').textContent = 'Company account unavailable';
         showDashboardStatus(
           error instanceof TypeError ? 'Could not reach the server while loading your company dashboard.' : error.message
         );

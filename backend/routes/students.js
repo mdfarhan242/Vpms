@@ -28,24 +28,12 @@ async function studentProfileForUser(authUserId) {
 router.get('/opportunities', asyncHandler(async (req, res) => {
   const user = await getAuthenticatedUser(req, res);
   const student = await studentProfileForUser(user.id);
-  const { data: companies, error: companiesError } = await adminSupabase
-    .from('company_profiles')
-    .select('id, name')
-    .eq('college_id', student.college_id);
-
-  if (companiesError) throw companiesError;
-  if (!companies.length) {
-    res.json({ opportunities: [] });
-    return;
-  }
-
-  const companyIds = companies.map((company) => company.id);
   const today = new Date().toISOString().slice(0, 10);
   const [opportunityResult, applicationResult] = await Promise.all([
     adminSupabase
       .from('applications')
-      .select('id, company_id, position_name, eligibility_year, number_of_positions, description, required_skills, location, employment_type, compensation, application_deadline')
-      .in('company_id', companyIds)
+      .select('id, college_id, company_id, position_name, eligibility_year, number_of_positions, description, required_skills, location, employment_type, compensation, application_deadline')
+      .eq('college_id', student.college_id)
       .eq('status', 'active')
       .gte('application_deadline', today)
       .order('application_deadline', { ascending: true }),
@@ -59,6 +47,12 @@ router.get('/opportunities', asyncHandler(async (req, res) => {
     if (result.error) throw result.error;
   }
 
+  const companyIds = [...new Set(opportunityResult.data.map((opportunity) => opportunity.company_id))];
+  const { data: companies, error: companiesError } = companyIds.length
+    ? await adminSupabase.from('company_profiles').select('id, name').in('id', companyIds)
+    : { data: [], error: null };
+
+  if (companiesError) throw companiesError;
   const companyNames = new Map(companies.map((company) => [company.id, company.name]));
   const applications = new Map(
     applicationResult.data.map((application) => [application.opportunity_id, application.status])
@@ -124,7 +118,7 @@ router.post('/opportunities/:id/apply', asyncHandler(async (req, res) => {
   const opportunityId = positiveInteger(req.params.id, 'Opportunity ID');
   const { data: opportunity, error: opportunityError } = await adminSupabase
     .from('applications')
-    .select('id, company_id, status, application_deadline')
+    .select('id, college_id, status, application_deadline')
     .eq('id', opportunityId)
     .maybeSingle();
 
@@ -137,15 +131,8 @@ router.post('/opportunities/:id/apply', asyncHandler(async (req, res) => {
     throw new HttpError(409, 'This placement opportunity is no longer accepting applications.');
   }
 
-  const { data: company, error: companyError } = await adminSupabase
-    .from('company_profiles')
-    .select('college_id')
-    .eq('id', opportunity.company_id)
-    .maybeSingle();
-
-  if (companyError) throw companyError;
-  if (!company || company.college_id !== student.college_id) {
-    throw new HttpError(403, 'You can only apply to opportunities from your college.');
+  if (opportunity.college_id !== student.college_id) {
+    throw new HttpError(403, 'You can only apply to opportunities listed for your college.');
   }
 
   const { data: application, error: applicationError } = await adminSupabase

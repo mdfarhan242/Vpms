@@ -233,18 +233,6 @@
               placeholder="Your organization">
           </div>
           <div class="sm:col-span-2">
-            <label for="company-college" class="mb-1.5 block text-sm font-medium">College</label>
-            <select id="company-college" name="collegeId" required aria-describedby="company-college-hint"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
-              <option value="" selected disabled>Loading colleges...</option>
-            </select>
-            <p id="college-loading-status" class="auth-loading-status mt-1 flex items-center gap-2 text-xs text-slate-500" role="status" aria-live="polite">
-              <span class="auth-spinner" aria-hidden="true"></span>
-              <span id="college-loading-text">Loading colleges...</span>
-            </p>
-            <p id="company-college-hint" class="mt-1 text-xs text-slate-500">Select the college where your company will recruit.</p>
-          </div>
-          <div class="sm:col-span-2">
             <label for="hr-name" class="mb-1.5 block text-sm font-medium">HR contact name</label>
             <input id="hr-name" name="hrName" type="text" autocomplete="name" required maxlength="100"
               class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
@@ -306,9 +294,6 @@
 
   <script>
     const form = document.getElementById('company-signup-form');
-    const collegeSelect = document.getElementById('company-college');
-    const collegeLoadingSpinner = document.querySelector('#college-loading-status .auth-spinner');
-    const collegeLoadingText = document.getElementById('college-loading-text');
     const password = document.getElementById('password');
     const confirmPassword = document.getElementById('confirm-password');
     const formMessage = document.getElementById('form-message');
@@ -322,42 +307,6 @@
       formMessage.className = type === 'success'
         ? 'auth-form-message rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800'
         : 'auth-form-message rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-800';
-    }
-
-    function setCollegeLoading(message, isLoading) {
-      collegeLoadingText.textContent = message;
-      collegeLoadingSpinner.classList.toggle('is-hidden', !isLoading);
-    }
-
-    async function loadColleges() {
-      try {
-        const response = await fetch('/api/colleges');
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Could not load colleges.');
-        setCollegeLoading('Choose from the available colleges.', false);
-
-        collegeSelect.replaceChildren();
-        const placeholder = new Option('Select your college', '', true, true);
-        placeholder.disabled = true;
-        collegeSelect.add(placeholder);
-
-        if (!result.colleges.length) {
-          collegeSelect.replaceChildren(new Option('No colleges have registered yet', '', true, true));
-          collegeSelect.disabled = true;
-          setCollegeLoading('No colleges are available yet.', false);
-          showMessage('No colleges have registered yet. Please try again later.', 'error');
-          return;
-        }
-
-        for (const college of result.colleges) {
-          collegeSelect.add(new Option(`${college.name} (${college.collegeCode})`, String(college.id)));
-        }
-      } catch (error) {
-        collegeSelect.replaceChildren(new Option('Unable to load colleges', '', true, true));
-        collegeSelect.disabled = true;
-        setCollegeLoading('College list unavailable.', false);
-        showMessage(error instanceof TypeError ? 'Unable to reach the server while loading colleges.' : error.message, 'error');
-      }
     }
 
     function validatePasswords() {
@@ -401,8 +350,6 @@
         submitLabel.textContent = idleSubmitLabel;
       }
     });
-
-    loadColleges();
   </script>
   <footer class="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
     <p>Designed and developed by Sallauddin, Farhan, Kaif, and Hannan Khan.</p>
